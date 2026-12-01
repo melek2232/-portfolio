@@ -2,7 +2,7 @@
 <h3 align="center">Embedded systems · Robotics · Electronics · Applied AI</h3>
 
 <p align="center">
-  <a href="https://github.com/melek2232/portfolio/actions/workflows/ci.yml"><img src="https://github.com/melek2232/portfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/melek2232/-portfolio/actions/workflows/ci.yml"><img src="https://github.com/melek2232/-portfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/ENIT-Electrical%20Engineering-1f6fb2?style=flat-square">
   <img src="https://img.shields.io/badge/ROS%202-22314E?style=flat-square&logo=ros&logoColor=white">
   <img src="https://img.shields.io/badge/Raspberry%20Pi-C51A4A?style=flat-square&logo=raspberry-pi&logoColor=white">

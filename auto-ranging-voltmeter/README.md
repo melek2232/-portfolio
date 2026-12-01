@@ -169,7 +169,7 @@ simulated input voltage through the divider that the select pins choose) and run
 ### Upload
 
 ```bash
-git clone https://github.com/melek2232/portfolio.git
+git clone https://github.com/melek2232/-portfolio.git portfolio
 cd portfolio/auto-ranging-voltmeter/src/voltmeter
 # Open voltmeter.ino in the Arduino IDE, select "Arduino UNO", and upload.
 ```

@@ -30,7 +30,7 @@ or **click a goal on the map**. A safety layer sits between every command and th
 
 ## 1. Install on the Pi (once)
 ```bash
-git clone https://github.com/melek2232/portfolio.git && cd portfolio/ros2-lidar-robot/robot_ws
+git clone https://github.com/melek2232/-portfolio.git portfolio && cd portfolio/ros2-lidar-robot/robot_ws
 ./setup_pi.sh                    # installs everything (several minutes), then log out and in
 ```
 Upload the Mega sketch from your PC (Arduino IDE, board Mega 2560, pins in the CONFIG block: `firmware/README.md`),
