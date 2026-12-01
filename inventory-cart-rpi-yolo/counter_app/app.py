@@ -1,4 +1,4 @@
-"""Raspberry Pi 5 Object / Barcode Counter — main application.
+"""Raspberry Pi Object / Barcode Counter — main application.
 
 Shows a live camera feed with the number of objects currently detected,
 next to the number of unique articles scanned with a Zebra barcode

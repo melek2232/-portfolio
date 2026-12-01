@@ -1,94 +1,83 @@
-# ⚡ Industrial Auto-Ranging Digital Voltmeter
+# Auto-Ranging Digital Voltmeter
 
 **Arduino UNO + ADS1115 (16-bit ADC) + CD4051 multiplexer + switchable resistive dividers**
 
-> A multi-channel, auto-ranging digital voltmeter designed for industrial-style voltage
-> measurement, built during a 2nd-year Electrical Engineering internship at
-> **SAGEMCOM**, supervised by **M. Abdelkrim Ayari**, as part of the curriculum at
-> **École Nationale d'Ingénieurs de Tunis (ENIT)** — 2024/2025.
+> An auto-ranging voltmeter that chooses, for each reading, the most sensitive of four divider ratios that keeps the
+> ADC input safe. Designed during my **1st-year observation internship at Sagemcom** (summer 2025), supervised by
+> **M. Abd El Krim Ayari**, as part of the **ENIT** Electrical Engineering curriculum. Firmware revised in 2026
+> ([CHANGELOG](CHANGELOG.md)).
+
+**Status:** circuit captured and simulated in Proteus; firmware checked by 20 host tests against a simulated ADC.
+No measurements of a built prototype are published yet.
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Hardware](#-hardware)
-- [How It Works](#-how-it-works)
-- [Voltage Divider Design](#-voltage-divider-design)
-- [Resolution Analysis](#-resolution-analysis)
-- [Auto-Ranging Algorithm](#-auto-ranging-algorithm)
-- [Repository Structure](#-repository-structure)
-- [Getting Started](#-getting-started)
-- [Calibration](#-calibration)
-- [Known Limitations & Roadmap](#-known-limitations--roadmap)
-- [Skills Demonstrated](#-skills-demonstrated)
-- [Acknowledgments](#-acknowledgments)
-- [License](#-license)
+- [Overview](#overview)
+- [Features](#features)
+- [Hardware](#hardware)
+- [How It Works](#how-it-works)
+- [Voltage Divider Design](#voltage-divider-design)
+- [Resolution and Input Limits](#resolution-and-input-limits)
+- [Auto-Ranging Algorithm](#auto-ranging-algorithm)
+- [Tests](#tests)
+- [Getting Started](#getting-started)
+- [Calibration](#calibration)
+- [Known Limitations and Roadmap](#known-limitations-and-roadmap)
+- [Repository Structure](#repository-structure)
 
 ---
 
-## 🔍 Overview
+## Overview
 
-Accurately measuring electrical voltage is a core requirement in industrial monitoring,
-control, and maintenance systems. This project implements a **digital voltmeter** capable
-of measuring a wide range of voltages — from a few millivolts up to roughly 100 V — using
-a single low-cost 16-bit ADC and a bank of switchable resistive dividers.
+A single fixed attenuation forces a trade-off between range and resolution. This design keeps one low-cost 16-bit ADC
+and switches between four resistive dividers instead: high voltages go through a strong attenuation, small voltages
+through a weak one, so that low readings keep their resolution. The target range is from a few millivolts up to about
+100 V; with the current topology, 100 V can only be applied safely once each divider tap is clamped
+(see [Known Limitations](#known-limitations-and-roadmap)).
 
-Instead of relying on one fixed attenuation factor (which forces a trade-off between
-range and resolution), the firmware automatically selects the most sensitive divider
-ratio that still keeps the signal within the ADC's safe input window — a technique known
-as **auto-ranging**.
+## Features
 
-## ✨ Features
+- **4 measurement ranges**: 1:1, 1:10, 1:50, 1:100
+- **Automatic range selection with hysteresis**, so a reading on a range boundary does not flicker between two ranges
+- **Safe probing**: every measurement starts on the most attenuated range (1:100) before a more sensitive one is chosen
+- **Saturation handling**: if the ADC saturates on the chosen range, the firmware steps up to the next range and
+  measures again; a reading still saturated on 1:100 is flagged `OVER-RANGE`
+- **Averaged sampling** on the most sensitive range, and printed precision that matches each range's resolution
+- **Calibration hooks** (offset and gain) for adjustment against a reference
 
-- 🎚️ **4 switchable measurement ranges**: 1:1, 1:10, 1:50, 1:100
-- 🧠 **Automatic range selection** with hysteresis to avoid flicker at range boundaries
-- 🔬 **16-bit resolution** via the ADS1115 (down to ~0.19 mV/LSB at ±6.144 V full scale)
-- 🛡️ **Fail-safe startup**: the meter always powers up on the most protective (1:100) range
-- ⚠️ **Saturation / over-range detection** flagged in the serial output
-- 📈 **Averaged sampling** on the most sensitive range for better noise rejection at low
-  voltages
-- 🔌 **I²C interface**, easy to extend to a display, data logger, or Modbus/RS-485 gateway
-
-## 🧰 Hardware
+## Hardware
 
 | Component | Role |
 |---|---|
-| **Arduino UNO** (ATmega328P) | Main controller — drives the multiplexer and reads the ADC over I²C |
-| **ADS1115** | 16-bit I²C ADC with programmable gain amplifier (PGA), ±6.144 V to ±0.256 V full scale |
-| **CD4051** | 8-channel analog multiplexer — routes the active divider output to the ADC input |
-| **Resistive dividers** | 4 fixed ratios (1:1, 1:10, 1:50, 1:100), Rbas = 10 kΩ |
-| **Protection network** | Series limiting resistors (sized against the ADS1115's 10 mA continuous / 100 mA momentary input current limit), clamp/TVS diodes, RC filtering, fuse |
+| **Arduino UNO** (ATmega328P) | Drives the multiplexer and reads the ADC over I²C |
+| **ADS1115** | 16-bit I²C ADC with programmable gain amplifier (PGA) |
+| **CD4051** | 8-channel analog multiplexer: routes the selected divider output to the ADC input |
+| **Resistive dividers** | 1:1 direct link, then 1:10, 1:50 and 1:100 dividers, each with its own R_bas = 10 kΩ |
+| **Protection network** | Series limiting resistors (ADS1115 input current: 10 mA continuous, 100 mA momentary), clamp/TVS diodes, RC filtering, fuse |
 
-Schematic captured in Proteus 8 (see `docs/schematic-notes.md`).
+## Schematic
 
-## 🖼️ Schematic
+![Proteus schematic of the voltmeter](docs/schematic.png)
 
-![Proteus schematic of the industrial voltmeter](docs/schematic.png)
+*Proteus 8 capture from the internship: Arduino UNO, ADS1115 over I²C and the CD4051 selecting a tap of the resistor
+network R1–R5. The resistor values in this capture differ from the divider table below, which is the set the firmware
+assumes; see [`docs/schematic-notes.md`](docs/schematic-notes.md).*
 
-*Full circuit captured and simulated in Proteus 8 (`stage.pdsprj`): Arduino UNO driving
-the ADS1115 over I²C, the CD4051 multiplexer selecting between the R1–R5 resistive
-divider network, and a two-digit display for local readout.*
+## How It Works
 
-## ⚙️ How It Works
-
-1. The input voltage passes through the currently selected resistive divider.
-2. The CD4051 multiplexer routes that divider's output to the ADS1115 input.
-3. The ADS1115 converts the attenuated voltage to a 16-bit digital value over I²C.
-4. The Arduino reconstructs the real input voltage:
+1. The input voltage feeds the four resistive dividers.
+2. The CD4051 routes the output of the selected divider to the ADS1115 input.
+3. The ADS1115 converts it to a 16-bit value over I²C.
+4. The Arduino reconstructs the input voltage:
 
    ```
-   V_ADC = counts × 0.1875 mV      (at PGA = ±6.144 V)
+   V_ADC = counts × 0.1875 mV      (PGA = ±6.144 V)
    V_in  = V_ADC × F                (F = divider factor: 1, 10, 50 or 100)
    ```
 
-5. The system can extend to **8 channels** by using the remaining CD4051 inputs.
-
-## 🧮 Voltage Divider Design
-
-The divider ratio `F` relates the high-side resistor `R_haut` to the fixed low-side
-resistor `R_bas`:
+## Voltage Divider Design
 
 ```
 F = V_in / V_ADC = (R_haut + R_bas) / R_bas
@@ -97,84 +86,77 @@ R_haut = (F − 1) × R_bas
 
 With `R_bas = 10 kΩ`:
 
-| Ratio (F) | R_bas | R_haut | Notes |
+| Ratio (F) | R_bas | R_haut | CD4051 channel |
 |---|---|---|---|
-| 1:1 | 10 kΩ | 0 Ω | Direct connection |
-| 1:10 | 10 kΩ | 90 kΩ | |
-| 1:50 | 10 kΩ | 490 kΩ | |
-| 1:100 | 10 kΩ | 990 kΩ | |
+| 1:1 | — | — (direct link) | X0 |
+| 1:10 | 10 kΩ | 90 kΩ | X1 |
+| 1:50 | 10 kΩ | 490 kΩ | X2 |
+| 1:100 | 10 kΩ | 990 kΩ | X3 |
 
-## 📐 Resolution Analysis
+## Resolution and Input Limits
 
-The ADS1115's resolution depends on its programmable gain (PGA) setting:
+The PGA is set to ±6.144 V (`GAIN_TWOTHIRDS`), which gives 0.1875 mV per count. The ADS1115 input pin itself must stay
+between GND − 0.3 V and VDD + 0.3 V (about 5.3 V at VDD = 5 V), so the ±6.144 V scale never adds usable range above
+VDD. It only keeps the PGA from clipping inside the pin's window. The firmware treats anything above 26,000 counts
+(about 4.9 V at the pin) as saturated.
 
-```
-ΔV_LSB = V_fs / 2^15        (16-bit signed conversion)
-```
+| Range | Resolution at the input | Highest valid input (ADC pin at 4.9 V) | Used when the input is about |
+|---|---:|---:|---|
+| 1:1 | 0.19 mV | 4.9 V | below 0.10–0.12 V |
+| 1:10 | 1.9 mV | 49 V | 0.10–0.12 V to 4.5–5 V |
+| 1:50 | 9.4 mV | 245 V | 4.5–5 V to 22–25 V |
+| 1:100 | 18.8 mV | 490 V | above 22–25 V |
 
-Example — measuring up to **100 V** with a 1:25 divider (Rbas = 10 kΩ, Rhaut ≈ 240 kΩ):
+The pairs of values in the last column are the hysteresis bands: the upper value is used when the input rises, the
+lower one when it falls. The thresholds are deliberately far below each range's limit, which leaves a safety margin
+against a wrong estimate.
 
-| PGA | ADC range | ADC resolution | Input resolution (F = 25) |
-|---|---|---|---|
-| ±4.096 V | 0 → 4.096 V | 0.125 mV | **3.125 mV** over 0–100 V |
-| ±6.144 V | 0 → 6.144 V | 0.1875 mV | **4.69 mV** over 0–100 V |
-
-`±4.096 V` gives the best resolution; `±6.144 V` trades a bit of resolution for extra
-headroom above the nominal 100 V measurement range. This firmware uses `±6.144 V`
-(`GAIN_TWOTHIRDS`) as a conservative default.
-
-## 🔄 Auto-Ranging Algorithm
+## Auto-Ranging Algorithm
 
 ```mermaid
 flowchart TD
-    A[Start measurement] --> B[Force safest range: 1:100]
-    B --> C[Read ADC]
-    C --> D{Saturated even<br/>on 1:100?}
-    D -- Yes --> E[Flag OVER-RANGE<br/>return estimate]
-    D -- No --> F{Estimate < 0.1 V?}
-    F -- Yes --> G[Step down: 1:50 → 1:10 → 1:1<br/>find most sensitive safe range]
-    F -- No --> H{Estimate vs<br/>hysteresis thresholds}
-    H -- "< 5 V" --> I[Select 1:10]
-    H -- "< 25 V" --> J[Select 1:50]
-    H -- "≥ 25 V" --> K[Keep 1:100]
-    G --> L[Final read<br/>averaged if 1:1]
-    I --> L
-    J --> L
-    K --> L
-    L --> M[Apply calibration<br/>return V_in]
+    A[Start measurement] --> B[Probe on the safest range: 1:100]
+    B --> C{Saturated on 1:100?}
+    C -- Yes --> D[Flag OVER-RANGE]
+    C -- No --> E[Choose a range from the estimate,<br/>with hysteresis around the previous range]
+    E --> F{1:10 or 1:1?}
+    F -- Yes --> G[Refine the estimate on 1:10<br/>then choose between 1:10 and 1:1]
+    F -- No --> H[Measure on the chosen range]
+    G --> H
+    H --> I{Saturated?}
+    I -- Yes, not on 1:100 --> J[Step up to the next range] --> H
+    I -- Yes, on 1:100 --> D
+    I -- No --> K[Apply calibration, print with the range's precision]
 ```
 
-The firmware always probes on the **safest range first**, then narrows down — this
-protects the ADC input from unexpected high voltages before committing to a more
-sensitive (less attenuated) range.
+The hysteresis logic is a separate function, `selectRange(estimate, previousRange)`, with no hardware access, so it
+can be tested on its own.
 
-## 📁 Repository Structure
+## Tests
 
+`test/run_tests.sh` compiles the sketch on a PC against mocked Arduino and ADS1115 headers (the mock converts a
+simulated input voltage through the divider that the select pins choose) and runs 20 checks:
+
+- range selection on both sides of every hysteresis band;
+- readings of 0.05 V, 2 V, 12 V and 60 V on the expected range, within one resolution step;
+- a rising and falling input around 5 V that does not flicker between 1:10 and 1:50;
+- a wrong first estimate: saturation on 1:10 steps up to 1:50 and still reads 100 V;
+- 600 V flagged as `OVER-RANGE`;
+- printed precision on the 1:10 range.
+
+```bash
+./test/run_tests.sh      # needs g++; also runs in CI
 ```
-auto-ranging-voltmeter/
-├── README.md                    # This file
-├── LICENSE
-├── src/
-│   └── voltmeter/
-│       └── voltmeter.ino        # Corrected, production-ready firmware
-└── docs/
-    └── schematic-notes.md       # Wiring reference & bill of materials
-```
 
-## 🚀 Getting Started
-
-> Full ADS1115 datasheet cross-reference (absolute ratings, default I²C address, sample rate)
-> is in [`docs/schematic-notes.md`](docs/schematic-notes.md).
+## Getting Started
 
 ### Requirements
 
 - Arduino IDE (or PlatformIO)
-- [`Adafruit_ADS1X15`](https://github.com/adafruit/Adafruit_ADS1X15) library
-  (install via **Library Manager** → search "Adafruit ADS1X15")
-- Arduino UNO, ADS1115 breakout, CD4051 breakout, and the resistor network described
-  above
+- [`Adafruit_ADS1X15`](https://github.com/adafruit/Adafruit_ADS1X15) library (Library Manager → "Adafruit ADS1X15")
+- Arduino UNO, ADS1115 breakout, CD4051 breakout and the resistor network described above
 
-### Wiring summary
+### Wiring
 
 | Signal | Arduino UNO pin |
 |---|---|
@@ -182,55 +164,66 @@ auto-ranging-voltmeter/
 | I²C SCL | A5 |
 | CD4051 select S0 | D2 |
 | CD4051 select S1 | D3 |
-| CD4051 select S2 | D4 |
+| CD4051 select S2 | D4 (held low: only X0–X3 are used) |
 
 ### Upload
 
 ```bash
-git clone https://github.com/melek2232/-portfolio.git
-cd -- -portfolio/auto-ranging-voltmeter/src/voltmeter
+git clone https://github.com/melek2232/-portfolio.git portfolio
+cd portfolio/auto-ranging-voltmeter/src/voltmeter
 # Open voltmeter.ino in the Arduino IDE, select "Arduino UNO", and upload.
 ```
 
-Open the Serial Monitor at **9600 baud** to see live readings, e.g.:
+Serial Monitor at **9600 baud**:
 
 ```
-Voltage: 12.3456 V  (Range: 1:10)
+Voltage: 12.35 V  (Range: 1:50)
 ```
 
-## 🎯 Calibration
+## Calibration
 
-For best accuracy, measure a known reference voltage on each range and adjust the
-constants near the top of `voltmeter.ino`:
+Measure a known reference voltage on each range and adjust the constants near the top of `voltmeter.ino`:
 
 ```cpp
 const float CAL_OFFSET_V = 0.0f;  // additive offset, in volts
 const float CAL_GAIN     = 1.0f;  // multiplicative correction
 ```
 
-## 🛣️ Known Limitations & Roadmap
+## Known Limitations and Roadmap
 
-- [ ] No galvanic isolation — do not use on mains-connected circuits without an
-      isolated front end
-- [ ] Only 4 of the CD4051's 8 channels are currently used — remaining channels can
-      host additional measurement points
-- [ ] Add an LCD/TFT display or Modbus/RS-485 output for standalone operation
-- [ ] Automated multi-point calibration routine
-- [ ] Enclosure design for field deployment
+- [ ] **Multiplexer overvoltage.** The CD4051 sits after the dividers, so all four taps are always connected to its
+      inputs, whichever channel is selected. A tap must never exceed the CD4051 supply (5 V): without protection, the
+      1:1 tap limits the input to about 5 V and the 1:10 tap to about 50 V. To reach 100 V, clamp each tap to the supply
+      through a series resistor (Schottky diodes), or switch on the input side instead of after the dividers.
+- [ ] **No galvanic isolation**: not for mains-connected circuits.
+- [ ] **Hardware validation**: measure a built prototype against a reference meter on each range and publish the results.
+- [ ] Update the Proteus capture to the divider values in this README.
+- [ ] Local display (LCD/TFT) or Modbus/RS-485 output; automated multi-point calibration.
 
-## 🧠 Skills Demonstrated
+## Repository Structure
 
-Circuit design & signal conditioning · resistive divider sizing · analog multiplexing ·
-datasheet analysis · Proteus 8 schematic capture & simulation · Arduino/I²C firmware ·
-auto-ranging measurement algorithms · embedded calibration techniques.
+```
+auto-ranging-voltmeter/
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+├── src/voltmeter/voltmeter.ino      # firmware
+├── test/
+│   ├── host_test.cpp                # 20 host tests
+│   ├── run_tests.sh
+│   └── stubs/                       # mocked Arduino, Wire and ADS1115 headers
+└── docs/
+    ├── schematic.png                # Proteus capture
+    └── schematic-notes.md           # wiring, bill of materials, ADS1115 limits
+```
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
-This project was carried out during an internship at **SAGEMCOM**, under the
-supervision of **M. Abdelkrim Ayari**, as part of the 2nd-year Electrical Engineering
-curriculum at **École Nationale d'Ingénieurs de Tunis (ENIT)**, 2024/2025.
+Carried out during my observation internship at **Sagemcom**, supervised by **M. Abd El Krim Ayari**, as part of the
+Electrical Engineering curriculum at **École Nationale d'Ingénieurs de Tunis (ENIT)**, summer 2025.
 
-## 📄 License
+## License
 
-Released under the [MIT License](LICENSE) — feel free to reuse or adapt for your own
-projects.
+Released under the [MIT License](LICENSE).
+
+<sub>Parts of the code and documentation were written with AI assistance (Claude).</sub>

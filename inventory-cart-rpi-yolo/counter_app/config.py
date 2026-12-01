@@ -13,56 +13,31 @@ FRAME_WIDTH = 1280
 FRAME_HEIGHT = 720
 
 # Run the (relatively expensive) detection model every N frames instead of
-# every single frame. 2-3 is a good balance on a Pi 5. The video preview
+# every single frame. 2-3 is a good balance on a Raspberry Pi. The video preview
 # still updates every frame; only the object count/boxes lag slightly.
 DETECT_EVERY_N_FRAMES = 2
 
 # ---- Object detection settings ----
-# Path to your ONNX-exported model (NOT a .pt file — this project runs
-# inference through onnxruntime only, never torch/ultralytics, because
-# torch's CPU kernels crash with "Instruction non permise" (SIGILL) on
-# this Pi's ARM core). See README for the export command.
-MODEL_PATH = "yolov8n.onnx"
-CONFIDENCE_THRESHOLD = 0.5
+# Path to the ONNX-exported YOLOv8n model. Inference runs through
+# onnxruntime only (no torch/ultralytics on the Pi): the generic PyTorch
+# wheel crashes with SIGILL ("illegal instruction") on the Pi's ARM core.
+# The trained weights are not in the repository (*.onnx is git-ignored).
+MODEL_PATH = "best.onnx"
+# Threshold at the F1 maximum of the validation set (F1 = 0.41 at 0.39).
+CONFIDENCE_THRESHOLD = 0.39
 NMS_IOU_THRESHOLD = 0.45
 
-# Maps class index (as predicted by MODEL_PATH) -> class name. onnxruntime
-# doesn't carry class names the way `ultralytics` did, so this has to be
-# hardcoded here to match whichever model MODEL_PATH points to.
-#
-# Right now this is the standard 80-class COCO list, matching the generic
-# yolov8n.onnx placeholder above — it has NO "bobine" class, so filtering
-# for "bobine" below will always report a count of 0 with this model.
-# Once you've trained your own single-class reel detector (see README:
-# "Training a bobine detector") and exported it, replace this with:
-#     CLASS_NAMES = {0: "bobine"}
-# and point MODEL_PATH at that new .onnx file.
+# Class index -> name, in the order of the exported model (Roboflow sorts
+# the classes alphabetically). onnxruntime does not carry class names, so
+# they must match the model MODEL_PATH points to.
 CLASS_NAMES = {
-    0: "person", 1: "bicycle", 2: "car", 3: "motorcycle", 4: "airplane",
-    5: "bus", 6: "train", 7: "truck", 8: "boat", 9: "traffic light",
-    10: "fire hydrant", 11: "stop sign", 12: "parking meter", 13: "bench",
-    14: "bird", 15: "cat", 16: "dog", 17: "horse", 18: "sheep", 19: "cow",
-    20: "elephant", 21: "bear", 22: "zebra", 23: "giraffe", 24: "backpack",
-    25: "umbrella", 26: "handbag", 27: "tie", 28: "suitcase", 29: "frisbee",
-    30: "skis", 31: "snowboard", 32: "sports ball", 33: "kite",
-    34: "baseball bat", 35: "baseball glove", 36: "skateboard",
-    37: "surfboard", 38: "tennis racket", 39: "bottle", 40: "wine glass",
-    41: "cup", 42: "fork", 43: "knife", 44: "spoon", 45: "bowl",
-    46: "banana", 47: "apple", 48: "sandwich", 49: "orange", 50: "broccoli",
-    51: "carrot", 52: "hot dog", 53: "pizza", 54: "donut", 55: "cake",
-    56: "chair", 57: "couch", 58: "potted plant", 59: "bed",
-    60: "dining table", 61: "toilet", 62: "tv", 63: "laptop", 64: "mouse",
-    65: "remote", 66: "keyboard", 67: "cell phone", 68: "microwave",
-    69: "oven", 70: "toaster", 71: "sink", 72: "refrigerator", 73: "book",
-    74: "clock", 75: "vase", 76: "scissors", 77: "teddy bear",
-    78: "hair drier", 79: "toothbrush",
+    0: "blindage",  # metal shields protecting sensitive components
+    1: "passif",    # reels of resistors, inductors and capacitors
+    2: "soc",       # reels of SoCs / integrated circuits
 }
 
-# Only count these classes; leave [] to count every detected object.
-# You asked to count only reels — this is set for that, but see the
-# CLASS_NAMES note above: it won't actually detect any until MODEL_PATH
-# points to a model that was trained on a "bobine" class.
-CLASSES_OF_INTEREST = ["bobine"]
+# Classes to count; [] counts every detected reel, whatever its class.
+CLASSES_OF_INTEREST = []
 
 # ---- Barcode scanner settings ----
 # Most Zebra scanners (DS22xx, LI36xx, DS3608, CS4070...) ship configured

@@ -4,7 +4,7 @@
   <name>robot_lidar</name>
   <version>0.0.1</version>
   <description>YDLIDAR bring-up (USB) and scan check for the real robot</description>
-  <maintainer email="todo@todo.todo">melek</maintainer>
+  <maintainer email="melekchourabi@gmail.com">Melek Chourabi</maintainer>
   <license>Apache-2.0</license>
 
   <exec_depend>rclpy</exec_depend>

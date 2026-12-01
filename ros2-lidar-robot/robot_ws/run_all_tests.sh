@@ -24,11 +24,11 @@ echo "== fake_robot node (ROS replaced by stand-ins)"
 python3 src/robot_description/test/test_fake_robot.py
 echo "== explorer logic (rotated lidar, wall ahead)"
 python3 src/robot_base/test/test_explore_logic.py
-echo "== v2: command arbitration, safety layer, scan filter, health"
+echo "== command arbitration, safety layer, scan filter, health"
 python3 src/robot_base/test/test_mux_filter.py | tail -3
-echo "== v2: robot + safety layer + explorer in the simulated room"
+echo "== robot + safety layer + explorer in the simulated room"
 python3 src/robot_base/test/test_sim_integration.py | tail -6
-echo "== v2: web panel (HTTP server + browser; skipped if Playwright is missing)"
+echo "== web panel (HTTP server + browser; skipped if Playwright is missing)"
 if python3 -c "import playwright" 2>/dev/null; then python3 pc/web_panel/test_panel.py | tail -3; else echo "(skipped: pip install playwright)"; fi
 echo "== pc_viewer (X2 parser + live mode)"
 python3 pc_viewer/test_x2.py

@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.SLDASM binary
+# Third-party driver: keep it out of the language statistics
+ros2-lidar-robot/robot_ws/src/ydlidar_ros2_driver/** linguist-vendored

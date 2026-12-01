@@ -17,8 +17,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='melek',
-    maintainer_email='todo@todo.todo',
+    maintainer='Melek Chourabi',
+    maintainer_email='melekchourabi@gmail.com',
     description='Motor driver, open-loop odometry, SLAM and Nav2 bring-up',
     license='Apache-2.0',
     entry_points={

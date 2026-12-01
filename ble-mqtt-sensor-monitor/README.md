@@ -1,4 +1,4 @@
-# 📡 Wireless Sensor Monitor over BLE and MQTT
+# Wireless Sensor Monitor over BLE and MQTT
 
 > **An Arduino Nano 33 BLE Sense Rev2 streams motion and environment data over Bluetooth Low Energy to a Raspberry Pi, which republishes it on an MQTT broker. Node-RED shows it on a live dashboard and logs every reading.**
 
@@ -13,7 +13,7 @@ Built for the **Industrial Networks** course (Réseaux industriels), 3rd year El
 
 ---
 
-## 📌 Overview
+## Overview
 
 The Nano 33 BLE Sense has no Wi-Fi, so it cannot talk to an MQTT broker directly. The Raspberry Pi acts as a **gateway**: it receives each reading over BLE and publishes it to a local **Mosquitto** broker. Any client on the network can then subscribe, here a **Node-RED** dashboard running on a PC.
 
@@ -25,7 +25,7 @@ The Nano 33 BLE Sense has no Wi-Fi, so it cannot talk to an MQTT broker directly
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```text
 ┌────────────────────┐  BLE notify   ┌──────────────────────┐  MQTT   ┌──────────────┐   sub   ┌───────────────────┐
@@ -43,7 +43,7 @@ The Nano 33 BLE Sense has no Wi-Fi, so it cannot talk to an MQTT broker directly
 
 ---
 
-## 📨 Message format
+## Message format
 
 | Item | Value |
 |---|---|
@@ -72,7 +72,7 @@ Roll and pitch come from gravity alone, so they are only accurate when the board
 
 ---
 
-## 🔧 Components
+## Components
 
 ### 1. Firmware: `firmware/nano33_ble_sensors/`
 
@@ -95,15 +95,15 @@ Roll and pitch come from gravity alone, so they are only accurate when the board
 
 | Dashboard group | Widgets |
 |---|---|
-| **position** | `ax`, `ay`, `az` values and a 3D view of the acceleration vector |
-| **temperature** | gauges for roll (−180 to 180°), pitch (−90 to 90°) and temperature (0 to 50 °C) |
-| **sensor** | charts for humidity, pressure and altitude (last hour) |
+| **Acceleration** | `ax`, `ay`, `az` values and a 3D view of the acceleration vector |
+| **Tilt and temperature** | gauges for roll (−180 to 180°), pitch (−90 to 90°) and temperature (0 to 50 °C) |
+| **Environment trends** | charts for humidity, pressure and altitude (last hour) |
 
 Every message is also appended to `nano33_log.ndjson`, one JSON object per line.
 
 ---
 
-## 📈 Recorded data
+## Recorded data
 
 [`data/nano33_log.ndjson`](data/nano33_log.ndjson) holds **4,199 readings** (about 70 minutes at 1 Hz) logged by Node-RED.
 
@@ -123,7 +123,7 @@ What the data shows:
 
 ---
 
-## 🚀 Getting started
+## Getting started
 
 ### Requirements
 
@@ -175,7 +175,9 @@ Open `http://localhost:1880`, **Menu → Import**, choose `node-red/flow.json`, 
 
 ---
 
-## 🛠️ Fixes made to the flow
+## Issues found while validating the dashboard
+
+These are the problems I found in my first version of the flow while testing the dashboard, and how I fixed them:
 
 | Problem | Fix |
 |---|---|
@@ -187,7 +189,7 @@ Open `http://localhost:1880`, **Menu → Import**, choose `node-red/flow.json`, 
 
 ---
 
-## ⚠️ Known limitations and next steps
+## Known limitations and next steps
 
 - [ ] **No security**: no password, no TLS. Fine on a lab network, not for a real installation. Next: Mosquitto users and passwords, then TLS on port 8883.
 - [ ] **Fixed broker IP**: reserve the Pi's address in the router (DHCP reservation) or use `raspberrypi.local`.
@@ -197,7 +199,7 @@ Open `http://localhost:1880`, **Menu → Import**, choose `node-red/flow.json`, 
 
 ---
 
-## 📁 Folder structure
+## Folder structure
 
 ```text
 ble-mqtt-sensor-monitor/
@@ -221,11 +223,11 @@ ble-mqtt-sensor-monitor/
 
 ---
 
-## 🛠️ Technologies
+## Technologies
 
 `MQTT` · `Mosquitto` · `Bluetooth Low Energy (GATT)` · `Node-RED` · `Python (bleak, paho-mqtt)` · `Arduino C++` · `Raspberry Pi` · `JSON`
 
-## 📚 Skills developed
+## Skills developed
 
 - Designing a sensor-to-dashboard data path across two protocols (BLE and MQTT)
 - Publish/subscribe messaging: topics, QoS, broker configuration
@@ -239,3 +241,5 @@ ble-mqtt-sensor-monitor/
 ## Author
 
 **Melek Chourabi** · Electrical Engineering, ENIT · [Portfolio](../README.md)
+
+<sub>Parts of the code and documentation were written with AI assistance (Claude).</sub>

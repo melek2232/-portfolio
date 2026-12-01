@@ -1,18 +1,25 @@
-# 🤖 Autonomous Mobile Robot with Lidar SLAM (ROS 2)
+# ROS 2 Mobile Robot with Live Lidar SLAM
 
-> **A skid-steer robot driven from a web panel on a PC while it maps the room with a 2D lidar. It can also explore on its own or drive to a goal clicked on the map. Every command goes through one safety layer before it reaches the motors.**
+> **A 4-wheel skid-steer robot (modelled as differential drive), driven from a web panel on a PC while it maps the room with a 2D lidar. It can also explore on its own or drive to a goal clicked on the map. Every command goes through one safety layer before it reaches the motors.**
 
 <p align="center">
   <img src="images/robot.jpg" width="650" alt="The robot: Raspberry Pi 5, Arduino Mega, H-bridge, four DC motors and a YDLIDAR X2">
 </p>
 <p align="center"><b>The robot: Raspberry Pi 5 · Arduino Mega 2560 · H-bridge · 4 DC motors · YDLIDAR X2</b></p>
 
-Engineering project (BE), 3rd year Electrical Engineering, **ENIT**, 2026/2027.
-Full engineering report: [`docs/engineering-report.pdf`](docs/engineering-report.pdf) (21 pages: architecture, code walkthrough, tests).
+Engineering project (BE), 3rd year Electrical Engineering, **ENIT**, 2026/2027. The BE started from the teacher's
+robot model (URDF), driven and mapped in Gazebo. I then moved to the real robot (Raspberry Pi 5, Arduino Mega, YDLIDAR X2)
+and integrated its ROS 2 software: the safety layer, the web panel and the lidar-odometry navigation described below.
+
+**Status:** on the real robot, the lidar, the Arduino Mega link, the web panel and live SLAM mapping run.
+Autonomous exploration and Nav2 click-to-go are validated in simulation only; motor calibration and hardware tests of
+navigation are the next step.
+
+Operating manual (install, run, troubleshooting): [`robot_ws/README.md`](robot_ws/README.md).
 
 ---
 
-## 📌 Overview
+## Overview
 
 The robot has three jobs:
 
@@ -40,7 +47,7 @@ itself (**lidar odometry**, rf2o), which is what makes Nav2 navigation usable wi
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```text
  PC (Docker, ROS 2 Jazzy)                    Raspberry Pi 5 (Ubuntu 24.04, ROS 2 Jazzy)          hardware
@@ -73,7 +80,7 @@ itself (**lidar odometry**, rf2o), which is what makes Nav2 navigation usable wi
 
 ---
 
-## 🛡️ Safety layer (`cmd_mux`)
+## Safety layer (`cmd_mux`)
 
 The rules are applied in this order, 20 times per second:
 
@@ -89,7 +96,7 @@ The rules are applied in this order, 20 times per second:
 
 ---
 
-## 🧭 Navigation without encoders or IMU: lidar odometry + Nav2
+## Navigation without encoders or IMU: lidar odometry + Nav2
 
 Dead-reckoning from the commanded speeds cannot see wheel slip, so the robot would drift silently. Instead,
 **rf2o_laser_odometry** estimates the motion between consecutive lidar scans and publishes `odom -> base_link`;
@@ -122,7 +129,7 @@ The map relies on scan matching:
 
 ---
 
-## 🧪 Tests
+## Tests
 
 `robot_ws/run_all_tests.sh` runs without ROS, Arduino or lidar:
 
@@ -144,7 +151,7 @@ On the real robot, the lidar, the Mega link, the web panel and live mapping run 
 
 ---
 
-## 🚀 Running it
+## Running it
 
 Full instructions: [`robot_ws/README.md`](robot_ws/README.md).
 
@@ -161,10 +168,10 @@ cd robot_ws && ./setup_pi.sh
 
 ---
 
-## ⚠️ Limitations and next steps
+## Limitations and next steps
 
 - [ ] **Not a certified safety system**: the e-stop is software. A physical switch on the motor battery is required.
-- [x] **Lidar odometry (rf2o) + Nav2** without encoders or IMU (validated in simulation, hardware test pending).
+- [ ] **Lidar odometry (rf2o) + Nav2 on the real robot**: validated in simulation; hardware test pending.
 - [ ] **Wheel encoders**: the firmware and ROS side already support them; would back up the lidar odometry in featureless areas.
 - [ ] **IMU** (MPU-6050 / BNO055) fused with `robot_localization` for a reliable heading.
 - [ ] **Frontier exploration** instead of the reactive wanderer, for full room coverage.
@@ -172,12 +179,11 @@ cd robot_ws && ./setup_pi.sh
 
 ---
 
-## 📁 Folder structure
+## Folder structure
 
 ```text
 ros2-lidar-robot/
 ├── README.md
-├── docs/engineering-report.pdf
 ├── images/
 └── robot_ws/
     ├── README.md                 # operating manual
@@ -195,11 +201,11 @@ ros2-lidar-robot/
 
 ---
 
-## 🛠️ Technologies
+## Technologies
 
 `ROS 2 Jazzy` · `slam_toolbox` · `Nav2` · `rf2o lidar odometry` · `Python` · `C++` · `Arduino` · `Docker` · `Raspberry Pi 5` · `YDLIDAR X2`
 
-## 📚 Skills developed
+## Skills developed
 
 - ROS 2 system design: nodes, topics, QoS, TF tree, lifecycle nodes, launch files
 - SLAM tuning and lidar odometry (rf2o) for a robot without encoders or IMU
@@ -215,3 +221,5 @@ ros2-lidar-robot/
 ## Author
 
 **Melek Chourabi** · Electrical Engineering, ENIT · [Portfolio](../README.md)
+
+<sub>Parts of the code and documentation were written with AI assistance (Claude).</sub>

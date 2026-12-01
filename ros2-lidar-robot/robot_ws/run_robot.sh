@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# On the Raspberry Pi: starts the whole robot (v2). It does NOT move by itself: choose the mode from the PC
+# On the Raspberry Pi: starts the whole robot. It does NOT move by itself: choose the mode from the PC
 # (panel.sh: Stop / Manual / Explore / Navigate), or start already in a mode:  MODE=explore ./run_robot.sh
 #   NAV=true ./run_robot.sh     also starts Nav2 (click-to-go)       BACKEND=dry_run ./run_robot.sh   no motors
 #   ODOM=wheels ./run_robot.sh  wheel odometry instead of the lidar odometry (robot.env: ODOM=lidar)
