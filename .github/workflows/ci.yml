@@ -19,6 +19,13 @@ jobs:
         working-directory: inventory-cart-rpi-yolo/counter_app
         run: python -m pytest -q tests
 
+  voltmeter-firmware-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voltmeter firmware on the host (range selection, hysteresis, saturation)
+        run: ./auto-ranging-voltmeter/test/run_tests.sh
+
   robot-offline-tests:
     runs-on: ubuntu-24.04
     steps:

@@ -1,8 +1,8 @@
-<h1 align="center">📦 Intelligent Inventory Cart: Object / Barcode Counter</h1>
-<h3 align="center">Raspberry Pi 5 · YOLOv8 (ONNX) · Zebra barcode scanner · Tkinter</h3>
+<h1 align="center">Intelligent Inventory Cart: Object / Barcode Counter</h1>
+<h3 align="center">Raspberry Pi 4 · YOLOv8n (ONNX) · Zebra barcode scanner · Tkinter · SolidWorks</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Raspberry%20Pi-5-C51A4A?style=flat-square&logo=raspberry-pi&logoColor=white">
+  <img src="https://img.shields.io/badge/Raspberry%20Pi-4-C51A4A?style=flat-square&logo=raspberry-pi&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/YOLOv8-ONNX%20Runtime-111111?style=flat-square">
   <img src="https://img.shields.io/badge/Barcode-Zebra%20HID-0033A0?style=flat-square">
@@ -13,7 +13,15 @@
   <img src="images/cad-drawer-open.png" width="520" alt="CAD model of the cart with a drawer pulled out">
 </p>
 
-A logistics cart that stores component reels (*bobines*) in drawers, with a **verifier** on top: a camera counts the reels
+**Context:** 2nd-year engineering internship at **Sagemcom** (Zahra site), June–August 2026, supervised by
+M. Abd El Krim Ayari. **My work:** the mechanical design of the cart in SolidWorks (hand-pushed, about 200 kg of load) and
+the Raspberry Pi counting software. The detection model was started during the internship and finished afterwards as a
+personal project.
+
+**The problem:** component reels leave the shelves without always being logged, and the gap is only found at the next
+manual inventory.
+
+**What I built:** a logistics cart that stores component reels (*bobines*) in drawers, with a **verifier** on top: a camera counts the reels
 that are visibly present, a barcode scanner counts the reels that were officially checked in or out, and the screen tells
 you whether the two numbers agree. A reel that disappears (or is added without being logged) is caught **immediately**,
 not at the next manual inventory.
@@ -28,7 +36,7 @@ removes an article, so nothing but the scanner is needed in normal use.
 
 ---
 
-## 🧩 How it works
+## How it works
 
 ```
  USB camera / Pi camera ─► detector.py (YOLOv8n ONNX, every N frames) ─┐
@@ -44,12 +52,12 @@ removes an article, so nothing but the scanner is needed in normal use.
 | `scanner.py` | Rebuilds barcodes from fast keystrokes (tells a scanner from a human by typing speed; AZERTY digit fix) |
 | `config.py` | Everything you may want to change: camera, model path, thresholds, class names, scanner timing |
 
-`inventory.py` and `scanner.py` contain no hardware code, so they are unit-tested (see [Tests](#-tests)).
+`inventory.py` and `scanner.py` contain no hardware code, so they are unit-tested (see [Tests](#tests)).
 
-## 🛒 The cart (CAD)
+## The cart (CAD)
 
 The cart was designed in SolidWorks: a rolling case on casters with drawers that hold the reels.
-The assembly file is in [`cad/cart_assembly.SLDASM`](cad/cart_assembly.SLDASM) (large file, about 15 MB).
+The assembly file is in [`cad/cart_assembly.SLDASM`](cad/cart_assembly.SLDASM) (about 15 MB; assembly only, the part files are not included).
 
 <p align="center">
   <img src="images/cad-front-view.png" width="23%" alt="Front view">
@@ -60,14 +68,16 @@ The assembly file is in [`cad/cart_assembly.SLDASM`](cad/cart_assembly.SLDASM) (
 
 ---
 
-## 🧰 1. Hardware
+## 1. Hardware
 
-- 🖥️ Raspberry Pi 5
-- 🖼️ A screen (HDMI display, official touchscreen, etc.)
-- 🎥 A USB webcam, **or** the official Raspberry Pi Camera Module (CSI)
-- 🔫 A Zebra barcode scanner (DS22xx, LI36xx, DS3608, CS4070, ...) with a USB cable. These ship in **HID Keyboard Wedge** mode: they "type" the barcode and press Enter like a keyboard, so no driver is needed.
+Used on the cart during the internship:
 
-## ⚙️ 2. Install (on the Pi)
+- Raspberry Pi 4 Model B
+- 7-inch TFT screen
+- Raspberry Pi Camera Module (CSI); a USB webcam also works (`CAMERA_SOURCE = 0`)
+- A Zebra barcode scanner (DS22xx, LI36xx, DS3608, CS4070, ...) with a USB cable. These ship in **HID Keyboard Wedge** mode: they "type" the barcode and press Enter like a keyboard, so no driver is needed.
+
+## 2. Install (on the Pi)
 
 ```bash
 sudo apt update
@@ -82,29 +92,41 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> ℹ️ The Pi only runs **ONNX Runtime**. `torch` / `ultralytics` are *not* installed on the Pi: the generic PyTorch wheel
-> crashes there with "Instruction non permise" (SIGILL). Training and export are done on a normal PC (next section).
+> The Pi only runs **ONNX Runtime**. `torch` / `ultralytics` are *not* installed on the Pi: the generic PyTorch wheel
+> crashes there with an illegal-instruction error (SIGILL). Training and export are done on a normal PC (next section).
 
-## 🧠 3. The detection model (ONNX)
+## 3. The detection model and its results
 
-`config.py` expects an ONNX file (`MODEL_PATH = "yolov8n.onnx"`), placed in `counter_app/`.
+**Dataset:** 654 photos of SMD component reels, taken by hand in the store shelves, labelled in Roboflow
+(458 training / 130 validation / 66 test). The photos cannot be shared.
 
-**Export a generic COCO model on your PC** (to test the pipeline):
+**Classes** (in the order of the exported model):
 
-```bash
-pip install ultralytics
-yolo export model=yolov8n.pt format=onnx          # produces yolov8n.onnx → copy it to the Pi
-```
+| Index | Class | What it covers | Training labels |
+|---|---|---|---|
+| 0 | `blindage` | metal shields that protect sensitive components | 81 |
+| 1 | `passif` | reels of resistors, inductors and capacitors | 366 |
+| 2 | `soc` | reels of SoCs / integrated circuits | 370 |
 
-**Important:** the configuration counts only the class `"bobine"` (`CLASSES_OF_INTEREST = ["bobine"]`). The generic COCO model has no
-such class, so the object count stays at 0 until you train your own reel detector:
+**Training:** YOLOv8n on Google Colab, stopped at 50 epochs (best epoch: 46), exported to ONNX.
 
-1. Label photos of the reels (one class, `bobine`) with a tool such as Roboflow or CVAT.
-2. Train on your PC: `yolo detect train data=bobines.yaml model=yolov8n.pt epochs=100 imgsz=640`
-3. Export to ONNX (command above) and copy the `.onnx` file to the Pi.
-4. In `config.py`: `MODEL_PATH = "<your file>.onnx"` and `CLASS_NAMES = {0: "bobine"}`.
+**Validation results:**
 
-## 🎛️ 4. Configure
+| Metric | blindage | passif | soc | All classes |
+|---|---:|---:|---:|---:|
+| AP@0.5 | 0.413 | 0.314 | 0.496 | **mAP@0.5 = 0.408** |
+
+Best F1 = 0.41 at a confidence of 0.39, which is the threshold used in `config.py`.
+
+**What the results show:** the model is a first working version, not a finished product. Shields are often confused
+with SoC reels (the class with the fewest examples), and stacked reels are poorly separated. Next steps: more photos of
+shields and stacks, a check of the labels, and a longer training run.
+
+**Using the model:** copy the exported `best.onnx` into `counter_app/`. `config.py` already lists the three classes and
+counts all of them. To test the pipeline without the trained weights, export a generic model
+(`yolo export model=yolov8n.pt format=onnx`) and set `CLASS_NAMES` to the COCO classes.
+
+## 4. Configure
 
 Open `counter_app/config.py`:
 
@@ -118,7 +140,7 @@ Open `counter_app/config.py`:
 | `CONFIDENCE_THRESHOLD`, `NMS_IOU_THRESHOLD` | Detection filtering |
 | `DETECT_EVERY_N_FRAMES` | Raise (3–4) if the video is slow, lower for more responsive counting |
 
-## 🔫 5. Set up the Zebra scanner
+## 5. Set up the Zebra scanner
 
 Most Zebra scanners work out of the box in HID mode. If scans are not recognised:
 
@@ -129,7 +151,7 @@ Most Zebra scanners work out of the box in HID mode. If scans are not recognised
 If your system keyboard is **AZERTY**, the scanner "types" punctuation (`&é"'(`) instead of digits. The fix is on by default
 (`SCANNER_KEYBOARD_IS_AZERTY = True` in `config.py`); set it to `False` on a US layout.
 
-## ▶️ 6. Run
+## 6. Run
 
 ```bash
 source .venv/bin/activate
@@ -141,7 +163,7 @@ python3 app.py
 - 🔄 **Reset all** clears every scanned article (the camera count always reflects what is in view).
 - ⎋ `Esc` leaves fullscreen.
 
-## 🚀 7. Optional: start at boot (kiosk mode)
+## 7. Optional: start at boot (kiosk mode)
 
 ```bash
 sudo tee /etc/systemd/system/counter-app.service > /dev/null <<'EOF'
@@ -165,12 +187,12 @@ sudo systemctl enable --now counter-app.service
 
 > 💡 Adjust the paths and the user name if you did not use the default `pi` user or this location.
 
-## ⚡ 8. Performance notes (Pi 5)
+## 8. Performance notes
 
-- YOLOv8n on the Pi 5 CPU runs at a few frames per second: enough for counting objects sitting on a table or in a drawer.
+- YOLOv8n on the Raspberry Pi CPU runs at a few frames per second: enough for counting objects sitting on a table or in a drawer.
 - Increase `DETECT_EVERY_N_FRAMES` first; the video preview still updates every frame.
 
-## 🧪 Tests
+## Tests
 
 The decision logic (inventory state and barcode assembly) is tested without any hardware:
 
@@ -180,7 +202,7 @@ pip install pytest
 python -m pytest -q tests
 ```
 
-## 📁 Project structure
+## Project structure
 
 ```
 inventory-cart-rpi-yolo/
@@ -196,3 +218,11 @@ inventory-cart-rpi-yolo/
 ├── cad/cart_assembly.SLDASM  # SolidWorks assembly of the cart
 └── images/                   # CAD screenshots
 ```
+
+---
+
+## Author
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [Portfolio](../README.md)
+
+<sub>Parts of the code and documentation were written with AI assistance (Claude).</sub>

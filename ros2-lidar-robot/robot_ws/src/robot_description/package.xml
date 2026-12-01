@@ -4,7 +4,7 @@
   <name>robot_description</name>
   <version>0.1.0</version>
   <description>Robot model, Gazebo simulation, auto-exploration, SLAM and Nav2 launch files</description>
-  <maintainer email="melek.chourabi@etudiant-enit.utm.tn">melek</maintainer>
+  <maintainer email="melekchourabi@gmail.com">Melek Chourabi</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

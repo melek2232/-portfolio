@@ -1,4 +1,4 @@
-# Robot v2: Raspberry Pi 5 + Arduino Mega + YDLIDAR X2, controlled from a PC
+# Operating manual: Raspberry Pi 5 + Arduino Mega + YDLIDAR X2, controlled from a PC
 
 Drive the robot from your PC, watch the **lidar and the map being built live**, let it **explore by itself**,
 or **click a goal on the map**. A safety layer sits between every command and the motors.
@@ -30,12 +30,12 @@ or **click a goal on the map**. A safety layer sits between every command and th
 
 ## 1. Install on the Pi (once)
 ```bash
-unzip robot_final.zip && cd robot_ws
+git clone https://github.com/melek2232/portfolio.git && cd portfolio/ros2-lidar-robot/robot_ws
 ./setup_pi.sh                    # installs everything (several minutes), then log out and in
 ```
 Upload the Mega sketch from your PC (Arduino IDE, board Mega 2560, pins in the CONFIG block: `firmware/README.md`),
 then test the motors with the robot on blocks: `python3 firmware/tools/arduino_test.py <port>`.
-Ports and settings live in **`robot.env`** (already filled with the stable `/dev/serial/by-id/...` names of your devices).
+Ports and settings live in **`robot.env`** (set to the stable `/dev/serial/by-id/...` names of my robot's devices; replace them with yours).
 
 ## 2. Install on the PC (once)
 Only Docker is needed (RViz and the panel run in a Jazzy container, because the Pi runs Jazzy):
@@ -130,7 +130,7 @@ lidar / wheels odometry selection.
 **Run on real ROS 2 Jazzy in simulation** (`sim_lite`): rf2o, slam_toolbox, Nav2 on the live map with the robot's own
 parameters, `robot.launch.py` action selection, base_node in lidar mode (results in section 6).
 **Not tested on the hardware yet**: rf2o with the real X2 scans, Nav2 click-to-go on the real robot, `pc/*.sh` with Docker,
-the systemd service, the calibration script on the robot. Expect small fixes on first run; send the first error lines.
+the systemd service, the calibration script on the robot.
 **Safety:** this is a hobby/education robot. The software e-stop and the obstacle stop are not safety-rated and the lidar sees
 one plane only (not stairs, low or transparent objects). Fit a physical switch on the motor battery, and do not run it
 unattended near people, stairs or edges. "Industrial" use would need certified safety hardware, bumpers or a safety lidar,
@@ -140,7 +140,7 @@ and encoders; this project is the software base for that, not that product.
 | Folder / file | |
 |---|---|
 | `firmware/` | Arduino Mega sketch, wiring tables, `arduino_test.py` (motor wiring test), encoder tools |
-| `src/robot_base/` | v2 nodes (`cmd_mux`, `scan_filter`, `health`, `map_autosave`, `explore`, `base_node`), launch files, configs |
+| `src/robot_base/` | nodes (`cmd_mux`, `scan_filter`, `health`, `map_autosave`, `explore`, `base_node`), launch files, configs |
 | `src/robot_lidar/`, `src/ydlidar_ros2_driver/` | lidar launch/config and the YDLIDAR driver (needs the YDLidar SDK: `setup_pi.sh` installs it) |
 | `src/robot_description/` | simulation of the robot (Gazebo or `sim_lite.launch.py`), see `setup_pc.sh` |
 | `pc_viewer/` | stand-alone lidar viewer without ROS (`python pc_viewer/viewer.py sim` or `live COMx`) |

@@ -4,7 +4,7 @@
   <name>robot_base</name>
   <version>0.0.1</version>
   <description>Motor driver, open-loop odometry, SLAM and Nav2 bring-up for the real robot</description>
-  <maintainer email="todo@todo.todo">melek</maintainer>
+  <maintainer email="melekchourabi@gmail.com">Melek Chourabi</maintainer>
   <license>Apache-2.0</license>
 
   <exec_depend>rclpy</exec_depend>

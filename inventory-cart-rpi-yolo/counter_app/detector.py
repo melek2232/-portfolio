@@ -6,7 +6,7 @@ are currently visible to the shared Inventory object. Annotated frames
 are pushed to a queue for the GUI thread to display.
 
 Deliberately does NOT import `torch` or `ultralytics`: on this Raspberry
-Pi, torch's CPU kernels crash with "Instruction non permise" (SIGILL) —
+Pi, torch's CPU kernels crash with an illegal-instruction error (SIGILL) —
 generic PyPI wheels assume CPU instructions this ARM core doesn't have.
 onnxruntime's ARM build doesn't have that problem, so all training/export
 happens on a dev machine and only the .onnx file + onnxruntime run here.
@@ -142,7 +142,7 @@ class ObjectDetector(threading.Thread):
     # -------------------------------------------------------------- run
     def run(self):
         session, input_size = self._load_model()
-        class_names = self.cfg.CLASS_NAMES  # {0: "smd_reel", ...} — see config.py
+        class_names = self.cfg.CLASS_NAMES  # {0: "blindage", ...}: see config.py
         cam = self._open_camera()
         self._cam = cam
 

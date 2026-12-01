@@ -15,8 +15,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='melek',
-    maintainer_email='todo@todo.todo',
+    maintainer='Melek Chourabi',
+    maintainer_email='melekchourabi@gmail.com',
     description='YDLIDAR bring-up and scan check',
     license='Apache-2.0',
     entry_points={

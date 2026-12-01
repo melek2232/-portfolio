@@ -1,20 +1,21 @@
-# 🧩 ROS 2 System Builder — no-code ROS 2 for Raspberry Pi
+# ROS 2 System Builder — no-code ROS 2 for Raspberry Pi
 
 > **A graphical tool to design a complete ROS 2 system — custom logic, hardware drivers, PLCs and networks — and download a workspace for a Raspberry Pi that installs its dependencies, builds, tests and runs itself.**
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-in%20development-orange?style=flat-square">
   <img src="https://img.shields.io/badge/version-3.1.0--dev-blue?style=flat-square">
-  <img src="https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy%20%7C%20Kilted%20%7C%20Lyrical-22314E?style=flat-square">
-  <img src="https://img.shields.io/badge/target-Raspberry%20Pi%204-C51A4A?style=flat-square">
+  <img src="https://img.shields.io/badge/ROS%202-Jazzy%20(tested)-22314E?style=flat-square">
+  <img src="https://img.shields.io/badge/target-Raspberry%20Pi%20(hardware%20tests%20pending)-C51A4A?style=flat-square">
 </p>
 
 > [!WARNING]
 > **Work in progress.** The generated code compiles and runs on real ROS 2 Jazzy, but it has **not yet been validated on
 > Raspberry Pi hardware** (GPIO, I²C, CAN, motors). Features and the project format may still change.
 
-**Source code, tool and full documentation:** 👉 [github.com/melek2232/ros2-system-builder](https://github.com/melek2232/ros2-system-builder)
-· Personal project, November 2026.
+**Try it in the browser:** [melek2232.github.io/ros2-system-builder](https://melek2232.github.io/ros2-system-builder/) ·
+**Source code and full documentation:** [github.com/melek2232/ros2-system-builder](https://github.com/melek2232/ros2-system-builder) ·
+Personal project, November 2026.
 
 <p align="center">
   <img src="images/plc_station.png" width="900" alt="The editor with the PLC station example: Modbus PLC, station controller, services, watchdog, recorder and MQTT bridge">
@@ -23,7 +24,7 @@
 
 ---
 
-## 📌 Overview
+## Overview
 
 Before the first message is exchanged, running ROS 2 on a Raspberry Pi for a real application takes packages, launch and
 parameter files, drivers, install scripts, udev rules and systemd services. This tool generates all of it from a diagram:
@@ -56,7 +57,7 @@ parameter files, drivers, install scripts, udev rules and systemd services. This
 
 ---
 
-## ⚙️ What it can build
+## What it can build
 
 | Area | Blocks |
 |---|---|
@@ -73,7 +74,7 @@ The generated workspace also contains:
 
 ---
 
-## 🏗️ How it works
+## How it works
 
 ```text
  Browser (single HTML file, works offline)                       Raspberry Pi (Ubuntu + ROS 2)
@@ -94,7 +95,7 @@ A few design points:
 
 ---
 
-## ✅ Testing
+## Testing
 
 | Area | Result |
 |---|---|
@@ -109,7 +110,7 @@ A few design points:
 
 ---
 
-## 🧭 Next steps
+## Next steps
 
 - Hardware validation on Raspberry Pi 4 / 5 (GPIO, I²C, CAN, Modbus RTU)
 - A "Code node" to write a link's behaviour in Python inside the editor

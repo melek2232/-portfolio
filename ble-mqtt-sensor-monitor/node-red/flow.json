@@ -712,7 +712,7 @@
   {
     "id": "12d4f519fa656973",
     "type": "ui_group",
-    "name": "temperature",
+    "name": "Tilt and temperature",
     "tab": "a0292c56a93c5a5e",
     "order": 5,
     "disp": true,
@@ -723,7 +723,7 @@
   {
     "id": "e618cbbe02540c95",
     "type": "ui_group",
-    "name": "sensor",
+    "name": "Environment trends",
     "tab": "a0292c56a93c5a5e",
     "order": 4,
     "disp": true,
@@ -734,7 +734,7 @@
   {
     "id": "4bb0c1f81366cc58",
     "type": "ui_group",
-    "name": "position",
+    "name": "Acceleration",
     "tab": "a0292c56a93c5a5e",
     "order": 1,
     "disp": true,
@@ -745,7 +745,7 @@
   {
     "id": "a0292c56a93c5a5e",
     "type": "ui_tab",
-    "name": "sensors",
+    "name": "Nano 33 sensors",
     "icon": "dashboard",
     "disabled": false,
     "hidden": false
