@@ -23,6 +23,19 @@
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | A ROS 2 application needs many packages, scripts and configuration files before the first message is exchanged |
+| **Solution** | Draw the system as a diagram; the tool generates the complete workspace, with its install, build and test scripts |
+| **Key idea** | The diagram is checked while you draw: message types, pin conflicts, missing servers |
+| **Technologies** | JavaScript, Python, ROS 2, Bash, Modbus, CAN, MQTT |
+| **Status** | In development. The generated code runs on ROS 2 Jazzy; not yet validated on Raspberry Pi hardware |
+| **Context** | Personal project, November 2026 |
+
+---
+
 ## 📌 Overview
 
 Before the first message is exchanged, running ROS 2 on a Raspberry Pi for a real application takes packages, launch and
@@ -116,3 +129,7 @@ A few design points:
 - OPC UA, Nav2 / SLAM blocks, lifecycle nodes, multi-machine projects
 
 <sub>Tech: JavaScript (no framework) · ROS 2 (rclpy, launch, rosidl) · Python · Bash · systemd · Docker · Playwright tests. Built with the help of Claude (Anthropic).</sub>
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

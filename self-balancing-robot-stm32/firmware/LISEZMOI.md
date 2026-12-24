@@ -28,4 +28,4 @@ Carte B-L4S5I-IOT01A (STM32L4S5), IMU LSM6DSL, pont L298N, 2 moteurs TT, 2 capte
 
 ## Vérifier sur PC
 
-`python tools/verify_firmware.py` compile le code C du robot pour le PC et lance 31 vérifications (gcc et numpy nécessaires).
+`python tools/verify_firmware.py` compile le code C du robot pour le PC et lance 31 vérifications (gcc, numpy et scipy nécessaires).

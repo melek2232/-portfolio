@@ -13,6 +13,19 @@ Built for the **Industrial Networks** course (Réseaux industriels), 3rd year El
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | Show and record sensor values from a board that has Bluetooth but no Wi-Fi |
+| **Solution** | A Raspberry Pi receives the readings over Bluetooth and publishes them on an MQTT broker; Node-RED displays and logs them |
+| **Key idea** | The gateway separates the sensor from the network, so any MQTT client can use the data |
+| **Technologies** | Arduino Nano 33 BLE Sense, Python (bleak, paho-mqtt), Mosquitto, Node-RED |
+| **Result** | 4,199 readings recorded, one per second |
+| **Context** | Industrial Networks course, 3rd year, ENIT, 2026/2027 |
+
+---
+
 ## 📌 Overview
 
 The Nano 33 BLE Sense has no Wi-Fi, so it cannot talk to an MQTT broker directly. The Raspberry Pi acts as a **gateway**: it receives each reading over BLE and publishes it to a local **Mosquitto** broker. Any client on the network can then subscribe, here a **Node-RED** dashboard running on a PC.
@@ -107,6 +120,9 @@ Every message is also appended to `nano33_log.ndjson`, one JSON object per line.
 
 [`data/nano33_log.ndjson`](data/nano33_log.ndjson) holds **4,199 readings** (about 70 minutes at 1 Hz) logged by Node-RED.
 
+<p align="center"><img src="images/recorded-data.png" width="820" alt="Humidity, roll, temperature and pressure over 70 minutes. Humidity peaks at minute 51, when the board is tilted."></p>
+<p align="center"><sub>The humidity peak at minute 51 happens while the board is tilted: it was being handled.</sub></p>
+
 | Field | Min | Max | Mean |
 |---|---:|---:|---:|
 | Roll (°) | 48.6 | 130.7 | 86.7 |
@@ -119,6 +135,7 @@ What the data shows:
 
 - **Temperature reads about 30 °C**, higher than the room, because the board heats itself. It needs an offset before it can be used as room temperature.
 - **Humidity jumps from 53 % to 62 %** when the sensor is touched or breathed on, then settles back.
+- **Pressure and humidity step at minute 26**, which suggests a pause in the recording. The log has no timestamps, so this cannot be confirmed: adding one is the next improvement.
 - **Altitude is negative (about −28 m)** because it uses the standard sea-level pressure (101.325 kPa) as reference. It is useful as a relative value; for a true altitude, use the local sea-level pressure of the day.
 
 ---
