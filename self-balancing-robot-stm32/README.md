@@ -68,7 +68,7 @@ cd firmware
 python tools/verify_firmware.py
 ```
 
-This compiles the robot's own C code for the PC and runs it against a simulated robot. It needs gcc and numpy.
+This compiles the robot's own C code for the PC and runs it against a simulated robot. It needs gcc, and `pip install numpy scipy`.
 
 ![Robustness to model errors](images/robustness.png)
 

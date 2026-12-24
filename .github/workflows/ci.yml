@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy
+      - run: python -m pip install numpy scipy matplotlib
       - name: Control code on a simulated robot (31 checks)
         working-directory: self-balancing-robot-stm32/firmware
         run: python tools/verify_firmware.py
