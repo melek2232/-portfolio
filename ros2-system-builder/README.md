@@ -17,7 +17,7 @@
 · Personal project, November 2026.
 
 <p align="center">
-  <img src="images/plc_station.png" width="900" alt="The editor with the PLC station example: Modbus PLC, station controller, services, watchdog, recorder and MQTT bridge">
+  <img src="images/tour.gif" width="900" alt="Tour of the editor with the PLC station example: Modbus PLC, station controller, services, watchdog, recorder and MQTT bridge">
 </p>
 <p align="center"><b>Example "PLC station": a Modbus TCP PLC, a station controller with start/stop services and a custom status message, a watchdog, a data recorder and an MQTT link to SCADA</b></p>
 
