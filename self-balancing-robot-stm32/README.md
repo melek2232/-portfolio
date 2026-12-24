@@ -77,3 +77,7 @@ This compiles the robot's own C code for the PC and runs it against a simulated 
 ## Third-party code
 
 FreeRTOS, the STM32 HAL and CMSIS keep their own licences, included in their folders.
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

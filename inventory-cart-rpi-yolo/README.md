@@ -196,3 +196,7 @@ inventory-cart-rpi-yolo/
 ├── cad/cart_assembly.SLDASM  # SolidWorks assembly of the cart
 └── images/                   # CAD screenshots
 ```
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

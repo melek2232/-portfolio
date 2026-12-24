@@ -116,3 +116,7 @@ A few design points:
 - OPC UA, Nav2 / SLAM blocks, lifecycle nodes, multi-machine projects
 
 <sub>Tech: JavaScript (no framework) · ROS 2 (rclpy, launch, rosidl) · Python · Bash · systemd · Docker · Playwright tests. Built with the help of Claude (Anthropic).</sub>
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

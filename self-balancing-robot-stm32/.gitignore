@@ -1,5 +1,6 @@
 build/
-tools/build_host/
+build_host/
+firmware/figures/
 Debug/
 Release/
 .settings/

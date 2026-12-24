@@ -107,6 +107,9 @@ Every message is also appended to `nano33_log.ndjson`, one JSON object per line.
 
 [`data/nano33_log.ndjson`](data/nano33_log.ndjson) holds **4,199 readings** (about 70 minutes at 1 Hz) logged by Node-RED.
 
+<p align="center"><img src="images/recorded-data.png" width="820" alt="Humidity, roll, temperature and pressure over 70 minutes. Humidity peaks at minute 51, when the board is tilted."></p>
+<p align="center"><sub>The humidity peak at minute 51 happens while the board is tilted: it was being handled.</sub></p>
+
 | Field | Min | Max | Mean |
 |---|---:|---:|---:|
 | Roll (°) | 48.6 | 130.7 | 86.7 |
@@ -119,6 +122,7 @@ What the data shows:
 
 - **Temperature reads about 30 °C**, higher than the room, because the board heats itself. It needs an offset before it can be used as room temperature.
 - **Humidity jumps from 53 % to 62 %** when the sensor is touched or breathed on, then settles back.
+- **Pressure and humidity step at minute 26**, which suggests a pause in the recording. The log has no timestamps, so this cannot be confirmed: adding one is the next improvement.
 - **Altitude is negative (about −28 m)** because it uses the standard sea-level pressure (101.325 kPa) as reference. It is useful as a relative value; for a true altitude, use the local sea-level pressure of the day.
 
 ---

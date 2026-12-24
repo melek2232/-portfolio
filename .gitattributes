@@ -8,3 +8,5 @@
 *.bin binary
 self-balancing-robot-stm32/*/Drivers/** linguist-vendored
 self-balancing-robot-stm32/*/Middlewares/** linguist-vendored
+docs/** linguist-documentation
+*.woff2 binary

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Melek Chourabi, robots and embedded systems</title>
+<meta name="claude:search" content="Engineering portfolio website. The first screen is a playable self-balancing robot that visitors push, drag or switch off. Below it: eight projects in robotics, firmware and electronics, with photos, real measurements and an online ROS 2 editor. Bright yellow, navy and white.">
+<meta name="description" content="Portfolio of Melek Chourabi, electrical engineering student at ENIT, Tunis: robots, STM32 and FreeRTOS firmware, electronics and ROS 2 tools.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Melek Chourabi, robots and embedded systems"><meta property="og:description" content="Push the robot. Then see the eight projects behind it.">
+<style>
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-700-normal.woff2);font-weight:700;font-display:swap}
+:root{color-scheme:light;--yellow:#f7c51e;--ink:#13213c;--blue:#1b57a0;--red:#c5301f;--mist:#e9eef4}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.02;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(38px,5vw,60px)}h3{font-size:clamp(28px,3vw,38px);font-weight:600}p{margin:.7em 0;max-width:62ch}
+a{color:inherit;text-underline-offset:3px}img{display:block;width:100%;height:auto}
+.w{max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,48px)}
+button{font:600 17px Barlow,sans-serif;min-height:46px;padding:0 20px;border:2px solid currentColor;background:none;color:inherit;border-radius:3px;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--yellow);position:relative;height:clamp(640px,96svh,860px);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.hero canvas:active{cursor:grabbing}
+.hero nav{position:relative;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding-top:18px;padding-bottom:10px;font-weight:600;z-index:1}
+.hero nav b{font:700 25px "Barlow Condensed",sans-serif;margin-right:auto}.hero nav a{padding:9px 0;text-decoration:none}.hero nav a:hover{text-decoration:underline}
+.say{position:relative;z-index:1;pointer-events:none;padding-top:clamp(12px,5vh,56px)}.say h1{font-size:clamp(52px,9vw,124px);letter-spacing:-.01em}.say p{font-size:19px;max-width:34ch;line-height:1.42}
+.ctl{position:absolute;z-index:1;left:0;right:0;bottom:18px;color:#fff}.ctl .w{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ctl :focus-visible{outline-color:var(--yellow)}
+#sw{background:#fff;color:var(--ink);border-color:#fff}.ctl p{margin:0 0 0 auto;font-size:15px;max-width:44ch;line-height:1.35}
+@media(max-width:760px){.say p{max-width:30ch;font-size:17px}.say{padding-top:4px}.hero nav b{width:100%}.hero{height:800px}.ctl p{margin:0;font-size:15px;flex-basis:100%;min-height:42px;max-width:none}.ctl button{padding:0 13px}#sw{flex:1 1 100%}.hero nav b{font-size:28px}}
+</style>
+<header class="hero">
+<canvas id="cv" role="img" aria-label="A two-wheeled robot balancing. Use the buttons to push it or switch its controller off."></canvas>
+<nav class="w"><b>Melek Chourabi</b><a href="#projects">Projects</a><a href="#contact">Contact</a><a href="https://github.com/melek2232">GitHub</a></nav>
+<div class="say w"><h1>Go on,<br>push it.</h1><p>I build robots, the electronics inside them and the firmware that keeps them upright. Tap beside this one, drag it, or cut its controller.</p></div>
+<div class="ctl"><div class="w"><button id="pl" type="button">Push left</button><button id="pr" type="button">Push right</button><button id="sw" type="button">Switch controller off</button><p id="st" aria-live="polite">Balancing.</p></div></div>
+</header>
+
+<style>
+.intro{padding-top:clamp(56px,8vw,104px);padding-bottom:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px 60px;align-items:end}.intro p{margin:0;font-size:19px}
+.f{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(28px,4vw,56px)}
+.f.r{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.f.r>:first-child{order:2}
+.st{border-left:0;font-weight:600;margin-top:1em}.lk{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:14px;font-weight:600}.lk a{padding:8px 0}
+.duo{position:relative;padding-bottom:9%}.duo img+img{position:absolute;right:-3%;bottom:0;width:32%;border:6px solid #fff}
+@media(max-width:820px){.intro,.f,.f.r{grid-template-columns:minmax(0,1fr)}.f.r>:first-child{order:0}.duo img+img{right:0}}
+</style>
+<main id="projects">
+<div class="w intro"><h2>Eight projects, from circuit board to robot</h2><p>Each one says what already works and what doesn't yet. I'm a final-year electrical engineering student at ENIT, the national engineering school of Tunis.</p></div>
+
+<section class="w f"><div class="duo"><img src="img/lidar-robot.jpg" width="1400" height="875" alt="Four-wheeled robot with a Raspberry Pi, an Arduino Mega and a blue lidar on top"><img src="img/lidar-map.jpg" width="700" height="744" alt="Map of a room drawn live by the robot's lidar"></div>
+<div><h3>A robot that maps the room it drives in</h3><p>A Raspberry Pi 5 runs ROS 2, a lidar draws the map, and I drive from a web panel on my PC. Every command passes through one safety layer before it reaches the motors, so a lost connection or a blocked path stops the robot.</p>
+<p class="st">Running on the real robot: lidar, web panel and live mapping. Click-to-go navigation works in simulation; the hardware test comes next.</p>
+<div class="lk"><a href="https://github.com/melek2232/-portfolio/tree/main/ros2-lidar-robot">Code and report</a></div></div></section>
+
+<section class="w f r"><div><svg id="tilt" role="img" aria-label="Line chart of the real robot's tilt over 8 seconds, between about minus 7 and plus 13 degrees" style="width:100%;height:340px;display:block"></svg></div>
+<div><h3>The balancing robot, for real this time</h3><p>The robot above is a simple model. This is the tilt of the real one, standing for 8 seconds. An STM32 runs four FreeRTOS tasks; the most urgent reads the motion sensor and corrects the motors 200 times a second.</p>
+<p class="st">It stands, but it still shakes and can fall. I'm tuning it. All 31 checks on a simulated robot pass.</p><p>Built with Mohamed Gabsi.</p>
+<div class="lk"><a href="https://github.com/melek2232/-portfolio/tree/main/self-balancing-robot-stm32">Code and report</a></div></div></section>
+</main>
+
+<style>
+.ed{background:var(--blue);color:#fff;margin-block:clamp(36px,5vw,72px);padding-block:clamp(48px,6vw,88px)}.ed .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:center}
+.go{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;background:var(--yellow);color:var(--ink);font-weight:600;text-decoration:none;border-radius:3px;margin-top:10px}.ed :focus-visible{outline-color:var(--yellow)}
+@media(max-width:820px){.ed .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="ed"><div class="w"><div><h2>Draw a robot system, download its code</h2><p>ROS 2 System Builder is an editor I'm developing. You connect sensors, motors and logic as a diagram; it writes the ROS 2 workspace, installs it and tests it.</p><p style="font-weight:600">The generated code runs on ROS 2 Jazzy. Testing on Raspberry Pi hardware comes next.</p><a class="go" href="ros2-builder/index.html">Open the editor</a><div class="lk"><a href="https://github.com/melek2232/ros2-system-builder">Source code</a></div></div>
+<a href="ros2-builder/index.html"><img src="img/builder.jpg" width="1300" height="780" alt="The editor showing a machine connected to services, a watchdog, a recorder and a monitoring link"></a></div></section>
+
+<style>
+.data{padding-bottom:clamp(36px,5vw,72px)}.data h3{max-width:22ch}.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 60px}.top p{margin-top:0}#hum{width:100%;height:300px;display:block;margin-top:18px}
+.g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px)}.g img{object-fit:cover}.g h3{margin-top:18px}.g .tall{height:100%;max-height:900px;object-position:50% 60%}.col{display:grid;gap:clamp(32px,4vw,56px);align-content:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,44px)}.bd{border:1px solid #cbd5e1}.g p{font-size:16.5px}
+@media(max-width:820px){.g,.top{grid-template-columns:minmax(0,1fr)}.g .tall{max-height:480px}}@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="w data"><div class="top"><h3>Seventy minutes of data, one curious moment</h3><div><p>A sensor board sends its readings over Bluetooth to a Raspberry Pi, which passes them to a live dashboard. Around minute 51 humidity jumps to 62%, at the same moment the board is tilted: someone was handling it.</p><div class="lk" style="margin-top:0"><a href="https://github.com/melek2232/-portfolio/tree/main/ble-mqtt-sensor-monitor">Code and data</a></div></div></div>
+<svg id="hum" role="img" aria-label="Line chart of humidity over 70 minutes: steady near 53 percent, with a jump to 62 percent at minute 51"></svg></section>
+
+<section class="w g">
+<div><img class="tall" src="img/cable-cut.jpg" width="1000" height="1777" loading="lazy" alt="Hand holding a circuit board whose red alarm LED is lit"></div>
+<div class="col"><div><h3 style="margin-top:0">An alarm that knows when a cable is cut</h3><p>A weak 25 kHz signal travels through the cable. When it disappears, this board sounds a buzzer and lights an LED. I compared an all-analog circuit with one built around a small PIC microcontroller, then drew the board in KiCad.</p><p class="st">Built and measured on the bench.</p><div class="lk"><a href="https://github.com/melek2232/-portfolio/tree/main/cable-cut-detection-pfa">Schematics and measurements</a></div></div>
+<div class="pair">
+<div><img class="bd" src="img/cart.jpg" width="1000" height="679" loading="lazy" alt="CAD model of a rolling cart with a drawer open"><h3>A cart that counts its own stock</h3><p>A camera counts the reels it sees and a scanner counts the reels checked in. If the two disagree, the screen says so.</p><div class="lk"><a href="https://github.com/melek2232/-portfolio/tree/main/inventory-cart-rpi-yolo">Code and CAD</a></div></div>
+<div><img class="bd" src="img/voltmeter.jpg" width="1100" height="776" loading="lazy" alt="Schematic of the voltmeter with an Arduino, a converter and a resistor network"><h3>A voltmeter that picks its own range</h3><p>From millivolts to about 100 V: the firmware starts on the safest range, then moves to the most precise one. Made during an internship at SAGEMCOM.</p><div class="lk"><a href="https://github.com/melek2232/-portfolio/tree/main/auto-ranging-voltmeter">Code and schematic</a></div></div>
+</div>
+<div><h3 style="margin-top:0">Motor control inside the Linux kernel</h3><p>On a BeagleBone Black, a kernel module checks a motor's speed every millisecond and corrects it. It also records how late each check started, because in real-time work late means wrong.</p><div class="lk"><a href="https://github.com/melek2232/beaglebone-pwm-motor-rt">Code and full explanation (French)</a></div></div>
+</div></section>
+
+<style>footer{background:var(--yellow);margin-top:clamp(56px,8vw,110px);padding-block:clamp(56px,8vw,104px)}footer h2{max-width:16ch}footer p{font-size:19px}footer .lk{font-size:20px;gap:6px 34px}</style>
+<footer id="contact"><div class="w"><h2>Looking for an intern who builds things?</h2><p>I'm looking for an internship in robotics, embedded systems or automation.</p><div class="lk"><a href="mailto:melekchourabi@gmail.com">melekchourabi@gmail.com</a><a href="https://www.linkedin.com/in/chourabi-melek-62291a182">LinkedIn</a><a href="https://github.com/melek2232">GitHub</a></div></div></footer>
+
+<script>
+{
+const DATA={"tilt":[[0.01,5.4],[0.03,6.7],[0.06,5.1],[0.1,5.3],[0.13,4.7],[0.16,3.8],[0.19,4.7],[0.22,3.0],[0.25,5.1],[0.28,3.2],[0.31,5.8],[0.35,4.0],[0.38,6.0],[0.41,4.6],[0.43,6.0],[0.47,6.6],[0.5,7.2],[0.53,7.5],[0.56,7.9],[0.59,7.6],[0.62,6.2],[0.65,8.8],[0.68,7.0],[0.71,9.3],[0.75,7.1],[0.78,9.1],[0.81,6.8],[0.83,7.2],[0.87,8.9],[0.9,7.2],[0.93,8.4],[0.96,6.1],[1.0,8.7],[1.03,5.2],[1.05,6.7],[1.08,6.2],[1.11,4.6],[1.15,5.9],[1.18,4.6],[1.21,6.3],[1.23,4.5],[1.27,6.9],[1.3,5.3],[1.33,6.7],[1.36,6.2],[1.4,6.6],[1.43,8.2],[1.45,6.7],[1.48,8.9],[1.51,7.6],[1.55,8.0],[1.58,7.7],[1.61,5.9],[1.64,4.6],[1.67,3.5],[1.7,3.7],[1.73,2.4],[1.76,3.5],[1.8,4.0],[1.83,5.4],[1.85,5.5],[1.88,5.0],[1.91,5.6],[1.96,5.7],[1.99,5.5],[2.02,5.1],[2.06,5.2],[2.08,5.0],[2.11,2.7],[2.14,-1.4],[2.17,-2.6],[2.21,-2.8],[2.24,-3.5],[2.27,-1.1],[2.29,-2.7],[2.33,-0.8],[2.36,-1.2],[2.39,-0.1],[2.42,0.5],[2.46,-0.8],[2.48,-1.1],[2.51,-3.0],[2.54,-0.8],[2.57,-1.1],[2.61,0.2],[2.64,-1.8],[2.67,0.3],[2.69,0.0],[2.73,-1.3],[2.76,-1.3],[2.79,-2.9],[2.82,-0.1],[2.86,-1.7],[2.88,0.0],[2.91,-0.5],[2.94,0.0],[2.97,-0.4],[3.01,0.0],[3.04,-0.3],[3.07,-1.4],[3.09,0.3],[3.13,-2.2],[3.16,0.0],[3.19,-2.0],[3.22,-0.4],[3.26,-1.9],[3.29,-1.2],[3.31,-1.0],[3.34,-2.8],[3.38,-1.4],[3.41,-4.2],[3.44,-3.4],[3.47,-5.5],[3.49,-4.5],[3.53,-6.2],[3.56,-7.1],[3.6,-6.0],[3.63,-3.8],[3.67,-6.1],[3.7,-5.4],[3.72,-5.4],[3.75,-4.4],[3.79,-3.7],[3.82,-1.8],[3.85,-2.4],[3.88,-2.0],[3.92,-0.8],[3.94,0.0],[3.97,-0.5],[4.0,0.5],[4.03,1.1],[4.07,2.7],[4.1,0.3],[4.12,-0.4],[4.15,-0.3],[4.19,1.4],[4.22,2.8],[4.25,1.9],[4.28,3.2],[4.32,3.0],[4.34,3.7],[4.37,4.4],[4.4,4.0],[4.44,5.2],[4.47,4.7],[4.5,5.6],[4.53,3.7],[4.55,5.0],[4.59,4.5],[4.62,5.1],[4.65,5.8],[4.68,4.7],[4.72,6.6],[4.74,4.8],[4.77,6.7],[4.8,5.2],[4.84,6.4],[4.87,5.0],[4.9,7.0],[4.93,5.8],[4.95,6.0],[4.99,7.5],[5.02,6.0],[5.05,8.5],[5.08,6.3],[5.12,8.8],[5.15,6.7],[5.17,7.8],[5.2,6.7],[5.24,6.8],[5.27,8.6],[5.3,5.9],[5.33,6.4],[5.35,5.0],[5.39,4.3],[5.42,5.0],[5.45,2.8],[5.48,4.6],[5.52,2.6],[5.55,3.8],[5.57,3.6],[5.6,1.8],[5.64,3.9],[5.67,0.0],[5.7,1.8],[5.73,-0.4],[5.75,0.4],[5.79,-0.1],[5.82,0.0],[5.85,0.3],[5.88,-1.1],[5.92,0.7],[5.95,-0.3],[5.97,1.6],[6.0,0.7],[6.04,2.2],[6.07,1.9],[6.1,2.3],[6.13,3.9],[6.17,5.9],[6.19,6.6],[6.22,4.5],[6.25,5.1],[6.28,7.5],[6.32,6.4],[6.35,5.6],[6.37,6.8],[6.4,8.9],[6.44,7.9],[6.47,8.9],[6.5,8.8],[6.53,9.7],[6.57,9.6],[6.59,10.7],[6.62,9.9],[6.65,10.4],[6.69,10.0],[6.72,10.1],[6.75,11.3],[6.78,9.6],[6.8,11.2],[6.84,10.5],[6.87,12.0],[6.9,10.9],[6.93,11.1],[6.97,11.8],[6.99,10.2],[7.02,12.1],[7.05,10.5],[7.09,12.5],[7.12,10.7],[7.15,12.1],[7.18,11.8],[7.2,10.3],[7.24,11.7],[7.27,9.2],[7.3,10.8],[7.33,9.2],[7.37,9.1],[7.4,8.5],[7.42,7.1],[7.45,9.1],[7.49,7.8],[7.52,8.0],[7.55,8.4],[7.58,6.0],[7.6,7.4],[7.64,6.0],[7.67,5.0],[7.7,6.1],[7.73,3.9],[7.77,5.6],[7.8,3.6],[7.82,4.5],[7.85,5.9],[7.89,4.5],[7.92,6.6],[7.95,7.1],[7.98,8.6],[8.02,8.9]],"hum":[[0.12,53.03],[0.36,53.01],[0.61,53.03],[0.86,53.05],[1.11,53.06],[1.36,53.07],[1.61,53.07],[1.86,53.15],[2.11,53.15],[2.36,53.24],[2.61,53.13],[2.86,53.1],[3.11,53.1],[3.36,53.13],[3.61,53.17],[3.86,53.15],[4.11,53.17],[4.36,53.34],[4.61,53.47],[4.86,53.6],[5.11,53.56],[5.36,53.54],[5.61,53.54],[5.86,53.45],[6.11,53.43],[6.36,53.43],[6.61,53.43],[6.86,53.38],[7.11,53.62],[7.36,54.36],[7.61,53.87],[7.86,53.63],[8.11,53.55],[8.36,53.43],[8.61,53.41],[8.86,53.37],[9.11,53.38],[9.36,53.11],[9.61,53.21],[9.86,53.16],[10.11,53.09],[10.36,53.22],[10.61,53.23],[10.86,53.17],[11.11,53.25],[11.36,53.51],[11.61,53.51],[11.86,53.19],[12.11,53.14],[12.36,53.12],[12.61,53.51],[12.86,53.44],[13.11,53.12],[13.36,53.15],[13.61,53.13],[13.86,53.11],[14.11,53.1],[14.36,53.12],[14.61,53.1],[14.86,53.05],[15.11,53.07],[15.36,53.17],[15.61,53.01],[15.86,53.01],[16.11,53.03],[16.36,53.19],[16.61,53.26],[16.86,53.19],[17.11,53.17],[17.36,53.24],[17.61,53.17],[17.86,53.13],[18.11,53.25],[18.36,53.23],[18.61,53.37],[18.86,53.39],[19.11,53.49],[19.36,53.65],[19.61,53.35],[19.86,53.14],[20.11,53.12],[20.36,53.14],[20.61,53.1],[20.86,53.13],[21.11,53.23],[21.36,53.14],[21.61,53.1],[21.86,53.12],[22.11,53.07],[22.36,53.09],[22.61,53.14],[22.86,53.1],[23.11,53.39],[23.36,53.23],[23.61,53.17],[23.86,53.14],[24.11,53.04],[24.36,53.14],[24.61,53.16],[24.86,53.07],[25.11,53.09],[25.36,53.01],[25.61,53.07],[25.86,53.75],[26.11,53.72],[26.36,53.64],[26.61,53.77],[26.86,53.7],[27.11,53.58],[27.36,53.55],[27.61,53.35],[27.86,53.44],[28.11,53.44],[28.36,53.22],[28.61,53.18],[28.86,53.09],[29.11,53.24],[29.36,53.52],[29.61,53.49],[29.86,53.17],[30.11,53.11],[30.36,53.09],[30.61,53.04],[30.86,53.02],[31.11,53.04],[31.36,53.04],[31.61,53.12],[31.86,53.18],[32.11,53.21],[32.36,53.19],[32.61,53.57],[32.86,53.39],[33.11,53.24],[33.36,53.24],[33.61,53.24],[33.86,53.36],[34.11,53.45],[34.36,53.51],[34.61,53.45],[34.86,53.75],[35.11,53.68],[35.36,53.64],[35.61,53.18],[35.86,53.13],[36.11,53.09],[36.36,53.47],[36.61,53.24],[36.86,53.07],[37.11,53.17],[37.36,53.21],[37.61,53.21],[37.86,53.46],[38.11,53.78],[38.36,53.72],[38.61,53.79],[38.86,53.77],[39.11,53.83],[39.36,53.52],[39.61,53.66],[39.86,53.75],[40.11,53.81],[40.36,53.6],[40.61,53.54],[40.86,53.49],[41.11,53.17],[41.36,53.24],[41.61,53.36],[41.86,53.47],[42.11,53.24],[42.36,53.15],[42.61,53.11],[42.86,53.22],[43.11,53.24],[43.36,53.41],[43.61,53.15],[43.86,53.18],[44.11,53.17],[44.36,53.07],[44.61,53.09],[44.86,53.05],[45.11,52.98],[45.36,52.98],[45.61,52.99],[45.86,53.09],[46.11,53.12],[46.36,53.1],[46.61,53.09],[46.86,53.07],[47.11,53.04],[47.36,53.04],[47.61,53.17],[47.86,53.04],[48.11,53.06],[48.36,53.07],[48.61,53.07],[48.86,53.64],[49.11,53.62],[49.36,53.51],[49.61,53.22],[49.86,53.38],[50.11,53.41],[50.36,54.07],[50.61,53.94],[50.86,53.38],[51.11,53.39],[51.36,62.42],[51.61,62.36],[51.86,53.51],[52.11,53.06],[52.36,53.15],[52.61,53.1],[52.86,53.58],[53.11,53.53],[53.36,53.35],[53.61,53.17],[53.86,53.09],[54.11,53.13],[54.36,53.57],[54.61,55.56],[54.86,53.6],[55.11,53.45],[55.36,53.38],[55.61,53.98],[55.86,53.84],[56.11,53.55],[56.36,53.65],[56.61,53.57],[56.86,53.38],[57.11,54.02],[57.36,54.39],[57.61,53.7],[57.86,53.64],[58.11,54.07],[58.36,54.1],[58.61,53.98],[58.86,53.65],[59.11,53.51],[59.36,53.72],[59.61,53.81],[59.86,53.92],[60.11,54.21],[60.36,53.84],[60.61,53.57],[60.86,53.73],[61.11,53.7],[61.36,53.62],[61.61,53.45],[61.86,53.39],[62.11,53.63],[62.36,53.67],[62.61,53.49],[62.86,53.56],[63.11,53.68],[63.36,54.02],[63.61,53.91],[63.86,53.92],[64.11,53.84],[64.36,53.81],[64.61,53.91],[64.86,53.98],[65.11,54.12],[65.36,54.25],[65.61,54.0],[65.86,53.94],[66.11,54.25],[66.36,54.0],[66.61,53.77],[66.86,53.75],[67.11,53.8],[67.36,53.73],[67.61,53.89],[67.86,53.83],[68.11,54.21],[68.36,54.17],[68.61,53.92],[68.86,53.77],[69.11,53.89],[69.36,54.05],[69.61,53.92],[69.86,53.86]]};
+// ---- playable robot: simplified inverted pendulum on wheels, state-feedback control ----
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),INK='#13213c';
+const L=.42,G=9.81,K=[43,9,4.14,6.05];
+let th=.05,w=0,x=0,v=0,on=true,down=false,drag=null,W=0,H=0,push=0,pushT=0,trace=[],last=0,acc=0,seen=true,scr=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const say=t=>{if($('st').textContent!==t)$('st').textContent=t};
+const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);draw()};
+const floor=()=>H-(W<760?222:150),tall=()=>Math.min(W<760?215:H*.5,400),ox=()=>W<760?W*.5:W*.7,S=()=>tall()/.56*(W<760?.62:1);
+function step(h){
+  const f=drag?Math.max(-9,Math.min(9,(drag.x-(ox()+(x+Math.sin(th)*L)*S()))*.035)):0;
+  let a=on&&!down?K[0]*th+K[1]*w+K[2]*x+K[3]*v:-v*1.2;a=Math.max(-15,Math.min(15,a));
+  if(!down){const al=(G*Math.sin(th)-a*Math.cos(th)+f)/L-w*.25;w+=al*h;th+=w*h;
+    if(Math.abs(th)>1.42){th=Math.sign(th)*1.42;w=0;down=true;$('sw').textContent='Stand it up';say(on?'Too hard: it fell. Stand it up and try again.':'No controller, no balance.')}}
+  else a=-v*3;
+  v+=a*h;x+=v*h;const m=(W/S())*.62;if(Math.abs(x)>m){x=Math.sign(x)*m;v=0}
+}
+function rr(X,Y,A,B,r,f){c.beginPath();c.roundRect(X,Y,A,B,r);c.fillStyle=f;c.fill()}
+function draw(){
+  const F=floor(),T=tall(),R=T*.17,X=ox()+x*S(),Y=F-R;c.clearRect(0,0,W,H);
+  c.fillStyle=INK;c.fillRect(0,F,W,H-F);
+  // live tilt trace, drawn on the floor
+  c.strokeStyle='#f7c51e';c.lineWidth=2.5;c.lineJoin='round';c.beginPath();const n=trace.length,sx=W/420;trace.forEach((t,i)=>{const px=X-(n-1-i)*sx,py=F+34-Math.max(-24,Math.min(24,t*70));i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+  if(n){c.fillStyle='#fff';c.beginPath();c.arc(X,F+34-Math.max(-24,Math.min(24,th*70)),4.5,0,7);c.fill();c.font='600 15px Barlow,sans-serif';c.textAlign='left';const d=th*57.3;const tx=X+12>W-90?X-92:X+12;if(tx<X){c.fillStyle=INK;c.fillRect(tx-6,F+22,84,24);c.fillStyle='#fff'}c.fillText((d<0?'−':'+')+Math.abs(d).toFixed(1)+'° tilt',tx,F+39)}
+  c.save();c.translate(X,Y);c.rotate(th);const u=T/400;
+  for(const s of[-1,1])rr(s*52*u-5*u,-318*u,10*u,300*u,2*u,'#8494aa');
+  rr(-78*u,-74*u,156*u,14*u,3*u,INK);rr(-60*u,-112*u,120*u,38*u,3*u,'#c5301f');rr(-30*u,-146*u,60*u,34*u,2*u,'#20262e');for(let k=0;k<5;k++)rr((-25+k*11)*u,-146*u,4*u,34*u,0,'#465261');
+  rr(-78*u,-196*u,156*u,14*u,3*u,INK);rr(-66*u,-228*u,132*u,32*u,3*u,'#1b57a0');rr(-16*u,-236*u,32*u,12*u,1*u,'#0c1424');rr(42*u,-234*u,16*u,8*u,1*u,'#dfe6ee');
+  c.fillStyle=down?'#c5301f':on?'#4be07a':'#5b6b80';c.beginPath();c.arc(-50*u,-218*u,5*u,0,7);c.fill();
+  rr(-78*u,-322*u,156*u,14*u,3*u,INK);rr(-58*u,-366*u,116*u,44*u,5*u,'#2b3442');rr(-58*u,-350*u,116*u,11*u,0,'#e98a2c');
+  c.restore();
+  c.save();c.translate(X,Y);c.beginPath();c.arc(0,0,R,0,7);c.fillStyle='#161c26';c.fill();c.rotate(x*S()/R);c.beginPath();c.arc(0,0,R*.74,0,7);c.fillStyle='#ffd84a';c.fill();c.strokeStyle='#161c26';c.lineWidth=R*.13;for(let k=0;k<3;k++){c.rotate(Math.PI/3);c.beginPath();c.moveTo(-R*.74,0);c.lineTo(R*.74,0);c.stroke()}c.beginPath();c.arc(0,0,R*.2,0,7);c.fillStyle='#161c26';c.fill();c.restore();
+  const hx=X+Math.sin(th)*T*.75,hy=Y-Math.cos(th)*T*.75;
+  if(drag&&!down){c.strokeStyle=INK;c.lineWidth=3;c.setLineDash([7,6]);c.beginPath();c.moveTo(hx,hy);c.lineTo(drag.x,drag.y);c.stroke();c.setLineDash([])}
+  if(pushT>0){const s=push,bx=hx-s*(78*u+16);c.fillStyle=INK;c.beginPath();c.moveTo(bx,hy);c.lineTo(bx-s*26,hy-20);c.lineTo(bx-s*26,hy-8);c.lineTo(bx-s*74,hy-8);c.lineTo(bx-s*74,hy+8);c.lineTo(bx-s*26,hy+8);c.lineTo(bx-s*26,hy+20);c.fill()}
+}
+function shove(s){if(down){say('It is on the floor. Stand it up first.');return}w+=s*2.5;push=s;pushT=.35;say(on?'Pushed. Watch it drive under itself to recover.':'Pushed.')}
+function stand(){th=.04;w=0;v=0;x=0;down=false;on=true;trace=[];$('sw').textContent='Switch controller off';say('Balancing.')}
+function loop(t){const d=Math.min(.05,(t-last)/1000||0);last=t;if(seen&&!document.hidden){acc+=d;while(acc>.002){step(.002);acc-=.002}pushT-=d;scr+=d;if(scr>.03){scr=0;trace.push(th);if(trace.length>300)trace.shift()}draw()}requestAnimationFrame(loop)}
+$('pl').onclick=()=>shove(-1);$('pr').onclick=()=>shove(1);
+$('sw').onclick=()=>{if(down||!on)stand();else{on=false;w+=.25;$('sw').textContent='Switch controller on';say('Controller off.')}};
+const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};let start=null;
+cv.onpointerdown=e=>{const p=at(e),X=ox()+x*S();start=p;if(Math.abs(p.x-X)<tall()*.35&&p.y>floor()-tall()*1.15&&p.y<floor()){drag=p;cv.setPointerCapture(e.pointerId)}};
+cv.onpointermove=e=>{if(drag)drag=at(e)};cv.onpointercancel=()=>{drag=start=null};
+cv.onpointerup=e=>{const p=at(e);if(start&&Math.hypot(p.x-start.x,p.y-start.y)<8)shove(p.x<ox()+x*S()?1:-1);drag=start=null};
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);new ResizeObserver(size).observe(cv);
+if(!still)w=.9;requestAnimationFrame(loop);document.fonts?.ready.then(draw);
+
+// ---- charts from recorded data ----
+const NS='http://www.w3.org/2000/svg',el=(p,n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.append(e);return e};
+function chart(id,d,o){const s=$(id);const render=()=>{s.replaceChildren();const w=s.clientWidth,h=s.clientHeight,l=46,b=34,tp=14,r=10,X=v=>l+(v-o.x[0])/(o.x[1]-o.x[0])*(w-l-r),Y=v=>h-b-(v-o.y[0])/(o.y[1]-o.y[0])*(h-b-tp);
+  const tx={fill:'#46556e','font-size':14,'font-family':'Barlow,sans-serif'};
+  for(const v of o.yt){el(s,'line',{x1:l,x2:w-r,y1:Y(v),y2:Y(v),stroke:v===0?'#8b98ab':'#dbe2ea'});el(s,'text',{...tx,x:l-8,y:Y(v)+5,'text-anchor':'end'},o.fy(v))}
+  o.xt.forEach((v,i)=>el(s,'text',{...tx,x:X(v),y:h-8,'text-anchor':i===o.xt.length-1?'end':i?'middle':'start'},o.fx(v)));
+  el(s,'path',{d:'M'+d.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L'),fill:'none',stroke:o.c,'stroke-width':2,'stroke-linejoin':'round'});
+  if(o.note){const n=o.note,f=w<560;el(s,'circle',{cx:X(n[0]),cy:Y(n[1]),r:5,fill:'#c5301f'});el(s,'text',{...tx,fill:INK,'font-weight':600,'font-size':16,x:X(n[0])-12,y:Y(n[1])+5,'text-anchor':'end'},n[2])}
+  const ln=el(s,'line',{y1:tp,y2:h-b,stroke:INK,visibility:'hidden'}),dot=el(s,'circle',{r:4.5,fill:INK,visibility:'hidden'}),t=el(s,'text',{...tx,fill:INK,'font-weight':600,y:tp+2,visibility:'hidden'});
+  s.onpointermove=e=>{const q=e.clientX-s.getBoundingClientRect().left,v=o.x[0]+(q-l)/(w-l-r)*(o.x[1]-o.x[0]);let m=d[0];for(const p of d)if(Math.abs(p[0]-v)<Math.abs(m[0]-v))m=p;const mx=X(m[0]);ln.setAttribute('x1',mx);ln.setAttribute('x2',mx);dot.setAttribute('cx',mx);dot.setAttribute('cy',Y(m[1]));t.setAttribute('x',mx+(mx>w*.7?-8:8));t.setAttribute('text-anchor',mx>w*.7?'end':'start');t.textContent=o.tip(m);for(const z of[ln,dot,t])z.setAttribute('visibility','visible')};
+  s.onpointerleave=()=>{for(const z of[ln,dot,t])z.setAttribute('visibility','hidden')}};
+  new ResizeObserver(render).observe(s)}
+const M=v=>(v<0?'−':'')+Math.abs(v);
+chart('tilt',DATA.tilt,{x:[0,8],y:[-10,15],yt:[-10,-5,0,5,10,15],xt:[0,2,4,6,8],fy:v=>M(v)+'°',fx:v=>v+' s',c:'#c5301f',tip:p=>M(p[1])+'° at '+p[0].toFixed(1)+' s'});
+chart('hum',DATA.hum,{x:[0,70],y:[52,64],yt:[52,56,60,64],xt:[0,10,20,30,40,50,60,70],fy:v=>v+'%',fx:v=>innerWidth<560&&v%20?'':v+' min',c:'#1b57a0',note:[51.47,62.42,'62% at minute 51'],tip:p=>p[1].toFixed(1)+'% at '+p[0].toFixed(0)+' min'});
+}
+</script></body></html>

@@ -18,7 +18,7 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 
 | If you are interested in | Look at |
 |---|---|
-| 🤖 Robotics | [ROS 2 lidar robot](ros2-lidar-robot/README.md): live mapping and autonomous driving, without wheel encoders or an IMU |
+| 🤖 Robotics | [ROS 2 lidar robot](ros2-lidar-robot/README.md): live mapping on the real robot, driven from a PC panel; click-to-go navigation validated in simulation |
 | ⚙️ Firmware and control | [Self-balancing robot](self-balancing-robot-stm32/README.md): FreeRTOS on STM32, with the control code tested on a simulated robot |
 | 🧩 Software tools | [ROS 2 System Builder](ros2-system-builder/README.md): draw a robot system, download the code |
 | 🔌 Electronics | [Cable cut detector](cable-cut-detection-pfa/README.md): from schematic to a working board |
@@ -32,7 +32,7 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
     <td width="50%" valign="top">
       <a href="ros2-lidar-robot/README.md"><img src="assets/card-robot.jpg" alt="The robot with its YDLIDAR X2"></a>
       <h3>🤖 <a href="ros2-lidar-robot/README.md">ROS 2 lidar robot</a></h3>
-      <p>Raspberry Pi 5 + Arduino Mega + YDLIDAR X2. Live SLAM mapping, PC web panel, autonomous exploration and a safety layer between every command and the motors.</p>
+      <p>Raspberry Pi 5 + Arduino Mega + YDLIDAR X2. Live SLAM mapping, a PC web panel and a safety layer between every command and the motors. Lidar-odometry navigation validated in simulation.</p>
       <p><sub>ROS 2 Jazzy · slam_toolbox · Nav2 · Python · C++ · Arduino · Docker<br>Running on the real robot; offline test suite in CI.</sub></p>
     </td>
     <td width="50%" valign="top">
@@ -104,5 +104,4 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 
 Internships and projects in **robotics, embedded systems and automation**. If one of these projects interests you, write to me at [melekchourabi@gmail.com](mailto:melekchourabi@gmail.com) or on [LinkedIn](https://www.linkedin.com/in/chourabi-melek-62291a182).
 
-<p align="center"><sub>Repository layout: one folder per project, each with its own README. Two projects also have their own repository. Run the tests of the cart app with
-<code>cd inventory-cart-rpi-yolo/counter_app && python -m pytest -q tests</code>.</sub></p>
+<p align="center"><sub>Repository layout: one folder per project, each with its own README. Two projects also have their own repository. Every push runs the tests of the lidar robot, the balancing robot and the inventory cart.</sub></p>

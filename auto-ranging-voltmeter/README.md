@@ -234,3 +234,7 @@ curriculum at **École Nationale d'Ingénieurs de Tunis (ENIT)**, 2024/2025.
 
 Released under the [MIT License](LICENSE) — feel free to reuse or adapt for your own
 projects.
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)
