@@ -6,6 +6,11 @@ Two-wheeled self-balancing robot (mobile inverted pendulum) built on the ST B-L4
 
 > **Status: work in progress.** All 31 simulation checks pass. The real robot has balanced for a full 8 s recording, but it still shakes at about 14 Hz and can fall.
 
+<p align="center"><img src="images/simulation.gif" width="640" alt="Animation: the simulated robot starts tilted, stands up, then recovers after a push"></p>
+<p align="center"><sub>Simulation running the robot's own C code: it starts tilted, then recovers after a push.</sub></p>
+
+## On the real robot
+
 ![Real robot balancing for 8 s](images/real-robot-balancing.png)
 
 *Tilt angle of the real robot (degrees) over 8 s.*
