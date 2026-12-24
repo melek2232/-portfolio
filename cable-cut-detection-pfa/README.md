@@ -12,6 +12,19 @@
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | Raise an alarm as soon as a monitored cable is cut, whether or not it is energized |
+| **Solution** | Send a weak 25 kHz signal through the cable and trigger a buzzer and an LED when it disappears |
+| **Key idea** | Two designs share the same input stage and are compared: discrete analog, and a PIC12F675 microcontroller |
+| **Technologies** | Analog design, PIC12F675 (XC8), KiCad, PSIM, PSpice |
+| **Result** | Board built and measured on the bench |
+| **Context** | End-of-year project (PFA), ENIT |
+
+---
+
 ## 📌 Overview
 
 This project focuses on the **design, simulation, PCB development, and implementation of a cable-cut detection system** capable of continuously monitoring the integrity of a transmission cable.
@@ -39,33 +52,19 @@ The main objectives of the project are:
 
 ---
 
-# 🏗️ System Architecture
+## 🏗️ System Architecture
 
 The system was developed using two different detection architectures sharing the same signal-conditioning stage.
 
 ### Common Signal-Conditioning Stage
 
-```text
-                 MONITORED CABLE
-                        │
-                        ▼
-                ┌──────────────┐
-                │   LC FILTER  │
-                │     25 kHz   │
-                └───────┬──────┘
-                        │
-                        ▼
-                ┌──────────────┐
-                │  GREINACHER  │
-                │      ×4      │
-                └───────┬──────┘
-                        │
-                 Conditioned Signal
-                        │
-              ┌─────────┴─────────┐
-              │                   │
-              ▼                   ▼
-       ANALOG SOLUTION      PIC12F675 SOLUTION
+```mermaid
+flowchart LR
+    A[Monitored cable] --> B[LC filter<br/>25 kHz] --> C[Greinacher ×4<br/>voltage multiplier]
+    C --> D[Solution 1<br/>analog / discrete]
+    C --> E[Solution 2<br/>PIC12F675]
+    D --> F[Buzzer + LED]
+    E --> F
 ```
 
 The input signal is first filtered using an **LC high-pass filter** and then passed through a **Greinacher voltage quadrupler**.
@@ -74,36 +73,15 @@ The filter is designed to attenuate the 50 Hz component while allowing the 25 kH
 
 ---
 
-# 🔧 Solution 1 — Analog / Discrete Architecture
+## 🔧 Solution 1 — Analog / Discrete Architecture
 
 The first solution implements the detection and alarm functions using standard analog and digital components without a programmable microcontroller.
 
 ### Functional Chain
 
-```text
-Cable
-  │
-  ▼
-LC 25 kHz Filter
-  │
-  ▼
-Greinacher ×4
-  │
-  ▼
-2N7000
-  │
-  ▼
-74HCT132
-  │
-  ▼
-TLC555
-  │
-  ▼
-2N2222
-  │
-  ├──────────────► 🔊 Buzzer
-  │
-  └──────────────► 💡 LED
+```mermaid
+flowchart LR
+    A[Cable] --> B[LC filter] --> C[Greinacher ×4] --> D[2N7000] --> E[74HCT132] --> F[TLC555] --> G[2N2222] --> H[Buzzer + LED]
 ```
 
 ### Complete Circuit
@@ -139,7 +117,7 @@ TLC555
 
 ---
 
-# 🧠 Solution 2 — PIC12F675 Embedded Architecture
+## 🧠 Solution 2 — PIC12F675 Embedded Architecture
 
 The second solution integrates the detection logic into a **PIC12F675 microcontroller**.
 
@@ -147,33 +125,9 @@ The conditioned signal is stored using an RC stage and measured by the PIC's ADC
 
 ### Functional Chain
 
-```text
-Cable
-  │
-  ▼
-LC Filter
-  │
-  ▼
-Greinacher ×4
-  │
-  ▼
-RC Signal Memory
-  │
-  ▼
-Voltage Divider
-  │
-  ▼
-PIC12F675 ADC
-  │
-  ▼
-Threshold Detection
-  │
-  ▼
-2N2222
-  │
-  ├──────────────► 🔊 Buzzer
-  │
-  └──────────────► 💡 LED
+```mermaid
+flowchart LR
+    A[Cable] --> B[LC filter] --> C[Greinacher ×4] --> D[RC memory] --> E[Divider] --> F[PIC12F675 ADC<br/>threshold 85] --> G[2N2222] --> H[Buzzer + LED]
 ```
 
 ### Complete Schematic
@@ -200,35 +154,20 @@ The implemented detection threshold is:
 THRESHOLD = 85 ADC counts
 ```
 
-Simplified detection logic:
-
-```text
-        ADC Measurement
-               │
-               ▼
-       Compare with threshold
-               │
-          ┌────┴────┐
-          │         │
-       Signal     Signal
-       Present     Absent
-          │         │
-          ▼         ▼
-        Normal     Alarm
-```
+Below the threshold, the signal is considered absent and the alarm starts; above it, the system stays silent.
 
 ---
 
-# 📐 Key Electrical Parameters
+## 📐 Key Electrical Parameters
 
-## Supervision Signal
+### Supervision Signal
 
 | Parameter | Value |
 |---|---:|
 | Frequency | **25 kHz** |
 | Amplitude | **1 V** |
 
-## LC Filter
+### LC Filter
 
 | Parameter | Value |
 |---|---:|
@@ -242,7 +181,7 @@ The calculated cutoff frequency is close to the target supervision frequency of 
 
 ---
 
-# ⚡ Greinacher Voltage Quadrupler
+## ⚡ Greinacher Voltage Quadrupler
 
 The signal-conditioning stage uses a **Greinacher ×4 voltage multiplier**.
 
@@ -258,11 +197,11 @@ In the practical circuit, **Schottky diodes** were used to reduce voltage losses
 
 ---
 
-# 🖥️ PCB Design
+## 🖥️ PCB Design
 
 The PCB was designed using **KiCad**, starting from the electrical schematic and progressing to PCB routing and 3D visualization.
 
-## PCB Layout
+### PCB Layout
 
 <p align="center">
   <img src="images/digital-pcb.png" width="950">
@@ -272,7 +211,7 @@ The PCB was designed using **KiCad**, starting from the electrical schematic and
   <b>PCB layout designed with KiCad</b>
 </p>
 
-## 3D PCB Model
+### 3D PCB Model
 
 <p align="center">
   <img src="images/digital-pcb-3d.png" width="700">
@@ -295,7 +234,7 @@ The PCB design includes:
 
 ---
 
-# 🔬 Final Hardware
+## 🔬 Final Hardware
 
 After schematic design, simulation, PCB design, and fabrication, the system was assembled as a physical prototype.
 
@@ -319,7 +258,7 @@ The prototype demonstrates the transition from the theoretical design to a physi
 
 ---
 
-# 📈 Experimental Measurement
+## 📈 Experimental Measurement
 
 Experimental measurements were performed to verify the behavior of the designed circuit.
 
@@ -345,45 +284,16 @@ The difference between theoretical and measured values is attributed to real-wor
 
 ---
 
-# 🧪 Development Workflow
+## 🧪 Development Workflow
 
-The project followed a complete electronics development workflow:
-
-```text
-        Problem Definition
-                │
-                ▼
-          System Design
-                │
-                ▼
-       Analytical Calculations
-                │
-                ▼
-        Circuit Simulation
-        ┌───────┴────────┐
-        │                │
-       PSIM            PSpice
-        │                │
-        └───────┬────────┘
-                ▼
-          KiCad Design
-                │
-                ▼
-           PCB Routing
-                │
-                ▼
-         PCB Fabrication
-                │
-                ▼
-          Hardware Assembly
-                │
-                ▼
-      Experimental Validation
+```mermaid
+flowchart LR
+    A[Requirements] --> B[Calculations] --> C[Simulation<br/>PSIM, PSpice] --> D[Schematic and PCB<br/>KiCad] --> E[Fabrication<br/>and assembly] --> F[Measurements]
 ```
 
 ---
 
-# 🛠️ Technologies & Tools
+## 🛠️ Technologies & Tools
 
 ### Electronics
 
@@ -417,31 +327,13 @@ The project followed a complete electronics development workflow:
 
 ---
 
-# 📚 Skills Developed
+## 📚 Skills Developed
 
-Through this project, I developed practical experience in:
-
-- Electronic system architecture
-- Analog circuit design
-- Digital circuit design
-- Signal filtering
-- Signal detection
-- Voltage multiplier design
-- Microcontroller programming
-- ADC-based measurement
-- Embedded C programming
-- PIC12F675 development
-- PCB design with KiCad
-- PCB routing
-- ICSP programming
-- Circuit simulation
-- Hardware debugging
-- Experimental measurement
-- Transition from theoretical design to physical implementation
+Analog and digital circuit design · filtering and signal detection · voltage multipliers · embedded C and ADC measurement on a PIC · circuit simulation · PCB design and routing in KiCad · hardware debugging and bench measurement
 
 ---
 
-# 🚀 Possible Future Improvements
+## 🚀 Possible Future Improvements
 
 Future versions of the system could include:
 
@@ -457,7 +349,7 @@ Future versions of the system could include:
 
 ---
 
-# 📁 Repository Structure
+## 📁 Repository Structure
 
 ```text
 cable-cut-detection-pfa/
@@ -478,16 +370,6 @@ cable-cut-detection-pfa/
 
 ---
 
-# 👨‍💻 Author
+## Author
 
-## Melek Chourabi
-
-**Electrical Engineering Student**
-
-Interested in:
-
-`Embedded Systems` • `Electronics` • `Automation` • `Robotics` • `Control Systems`
-
----
-
-⭐ **If you find this project interesting, feel free to explore the schematics and PCB design shown above.**
+**Melek Chourabi** · Electrical Engineering, ENIT · [Portfolio](../README.md)

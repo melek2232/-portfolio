@@ -9,6 +9,19 @@
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | Measure from a few millivolts to about 100 V with one low-cost converter, without losing precision on small voltages |
+| **Solution** | Four resistive dividers selected by a multiplexer, read by a 16-bit converter; the firmware chooses the range |
+| **Key idea** | Always start on the safest range (1:100), then move to the most precise one |
+| **Technologies** | Arduino UNO, ADS1115, CD4051, I²C, Proteus 8 |
+| **Included** | Firmware, schematic, wiring notes, calibration procedure |
+| **Context** | Internship at SAGEMCOM, ENIT, 2024/2025 |
+
+---
+
 ## 📋 Table of Contents
 
 - [Overview](#-overview)
@@ -234,3 +247,7 @@ curriculum at **École Nationale d'Ingénieurs de Tunis (ENIT)**, 2024/2025.
 
 Released under the [MIT License](LICENSE) — feel free to reuse or adapt for your own
 projects.
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

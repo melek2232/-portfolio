@@ -12,6 +12,20 @@ Full engineering report: [`docs/engineering-report.pdf`](docs/engineering-report
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | Drive a small robot safely from a PC and map the room around it, without wheel encoders or an IMU |
+| **Solution** | A Raspberry Pi 5 runs ROS 2 (mapping, safety, navigation); an Arduino Mega only drives the motors and stops them if the Pi goes silent |
+| **Key idea** | Every movement command passes through one safety node before it reaches the motors |
+| **Technologies** | ROS 2 Jazzy, slam_toolbox, Nav2, Python, C++, Arduino, Docker |
+| **Works on the robot** | Lidar, motor link, web panel and live mapping |
+| **Works in simulation** | Lidar odometry and navigation to a clicked goal; the hardware test is next |
+| **Context** | Engineering project (BE), 3rd year, ENIT, 2026/2027 |
+
+---
+
 ## 📌 Overview
 
 The robot has three jobs:

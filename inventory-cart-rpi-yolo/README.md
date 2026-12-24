@@ -28,6 +28,18 @@ removes an article, so nothing but the scanner is needed in normal use.
 
 ---
 
+## Project at a glance
+
+| | |
+|---|---|
+| **Problem** | Know immediately when a component reel leaves or enters a cart without being logged |
+| **Solution** | A camera counts the reels it sees, a barcode scanner counts the reels checked in, and the screen shows whether the two numbers agree |
+| **Key idea** | Two independent counts, compared in real time |
+| **Technologies** | Raspberry Pi 5, YOLOv8n (ONNX Runtime), OpenCV, Tkinter, SolidWorks, pytest |
+| **Included** | Application code, automated tests of the counting logic, CAD model of the cart |
+
+---
+
 ## 🧩 How it works
 
 ```
@@ -196,3 +208,7 @@ inventory-cart-rpi-yolo/
 ├── cad/cart_assembly.SLDASM  # SolidWorks assembly of the cart
 └── images/                   # CAD screenshots
 ```
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

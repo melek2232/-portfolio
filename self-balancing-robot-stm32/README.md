@@ -1,79 +1,139 @@
-# Self-balancing robot: STM32L4S5 + FreeRTOS
+# Self-balancing robot: STM32 + FreeRTOS
 
-Two-wheeled self-balancing robot (mobile inverted pendulum) built on the ST B-L4S5I-IOT01A board. Firmware in C with **FreeRTOS**, PID control at 200 Hz, Kalman filter and MATLAB tuning over USB.
+A two-wheeled robot that must keep moving its wheels to stay upright, like a broom balanced on a hand. The firmware is written in C for an STM32L4S5 and organised in real-time tasks with **FreeRTOS**.
 
-**Authors:** Melek Chourabi and Mohamed Gabsi, ENIT (École Nationale d'Ingénieurs de Tunis), 2026-2027
+<p align="center"><img src="images/wiring.png" width="800" alt="Wiring diagram: STM32 board, L298N driver, two motors, two wheel sensors, battery"></p>
+<p align="center"><sub>Complete wiring of the robot (labels in French)</sub></p>
 
-> **Status: work in progress.** All 31 simulation checks pass. The real robot has balanced for a full 8 s recording, but it still shakes at about 14 Hz and can fall.
+## Project at a glance
 
-<p align="center"><img src="images/simulation.gif" width="640" alt="Animation: the simulated robot starts tilted, stands up, then recovers after a push"></p>
-<p align="center"><sub>Simulation running the robot's own C code: it starts tilted, then recovers after a push.</sub></p>
+| | |
+|---|---|
+| **Problem** | A two-wheeled robot falls in a fraction of a second if nothing corrects it |
+| **Solution** | Measure the tilt, then drive the wheels under the robot 200 times per second |
+| **Key idea** | The control task has the highest priority: safety, USB and measurements can never delay it |
+| **Technologies** | STM32L4S5, FreeRTOS, C, Kalman filter, PID control, MATLAB, Python |
+| **Works in simulation** | 31 of 31 checks pass with the robot's own C code |
+| **On the real robot** | Balances (8 s recording below), but still shakes and can fall; tuning in progress |
+| **Authors** | Melek Chourabi and Mohamed Gabsi, ENIT, 2026/2027 |
 
-## On the real robot
+---
 
-![Real robot balancing for 8 s](images/real-robot-balancing.png)
+## Contents
 
-*Tilt angle of the real robot (degrees) over 8 s.*
+1. [How it balances](#how-it-balances)
+2. [Hardware](#hardware)
+3. [Software: four FreeRTOS tasks](#software-four-freertos-tasks)
+4. [Results](#results)
+5. [Build and run](#build-and-run)
+6. [Files and documents](#files-and-documents)
+7. [Next steps](#next-steps)
+
+## How it balances
+
+Every 5 ms, the control task repeats the same steps:
+
+| Step | What happens | Why |
+|---|---|---|
+| 1. Measure | Read the accelerometer and gyroscope | They describe how the robot is leaning and turning |
+| 2. Estimate the tilt | A **Kalman filter** combines both sensors | The accelerometer is noisy and the gyroscope drifts; together they give a reliable angle |
+| 3. Estimate speed and position | A model of the robot, corrected by the wheel sensors | The motors have no precise encoders |
+| 4. Compute the correction | **PID** on the tilt, plus a speed and position correction | The robot stays upright and also returns to where it started |
+| 5. Drive the motors | PWM through the L298N driver | The wheels move under the robot |
+
+If the robot leans more than 45°, or if the sensor, the battery or the program fails, the motors are switched off.
 
 ## Hardware
 
-| Part | Model |
-| --- | --- |
-| Board | B-L4S5I-IOT01A (STM32L4S5, Cortex-M4F, 120 MHz) |
-| IMU | LSM6DSL, on the board (I2C) |
-| Motor driver | L298N |
-| Motors | 2 TT gear motors, 1:48 |
-| Wheel sensors | 2 LM393 slot sensors, 20-slot discs |
-| Battery | 2S LiPo |
+| Part | Model | Role |
+|---|---|---|
+| Board | B-L4S5I-IOT01A (STM32L4S5, 120 MHz) | Runs the firmware |
+| Motion sensor | LSM6DSL, on the board | Accelerometer and gyroscope |
+| Motor driver | L298N | Powers the two motors |
+| Motors | 2 TT gear motors, 1:48 | Move the wheels |
+| Wheel sensors | 2 LM393 slot sensors, 20-slot discs | Measure the distance travelled |
+| Battery | 2S LiPo | Power supply |
 
-![Wiring diagram](images/wiring.png)
+## Software: four FreeRTOS tasks
 
-## FreeRTOS architecture
+| Task | Priority | Runs | Role |
+|---|---|---|---|
+| ControlTask | 6 (highest) | every 5 ms | The five steps above |
+| SupervisorTask | 4 | every 20 ms | Start and stop, fall detection, battery, watchdog |
+| CommandTask | 3 | when USB data arrives | Receives new PID gains from MATLAB |
+| TelemetryTask | 2 | every 20 ms | Sends measurements to MATLAB |
 
-| Task | Priority | Wakes up | Role |
-| --- | --- | --- | --- |
-| ControlTask | 6 | every 5 ms | IMU, Kalman, observer, PID, PWM |
-| SupervisorTask | 4 | every 20 ms | state machine, safety, battery, watchdog |
-| CommandTask | 3 | on USB data | PID gains over USB |
-| TelemetryTask | 2 | every 20 ms | CSV data to MATLAB |
+| FreeRTOS mechanism | Used for |
+|---|---|
+| 2 queues | Latest robot state; button presses |
+| 1 mutex | Only one task writes to the USB port at a time |
+| 1 binary semaphore | Signals the end of a USB transmission |
+| 1 stream buffer | Bytes received over USB |
+| 1 task notification | Wakes the control task when the sensor has been read |
 
-The tasks communicate through 2 queues, 1 stream buffer, 1 mutex, 1 binary semaphore and 1 direct task notification. In the code, each use has a tag such as `[RTOS-5]`, explained in the code document.
+<p align="center"><img src="images/freertos-architecture.png" width="900" alt="The four tasks, the interrupts and the objects that connect them"></p>
 
-![FreeRTOS architecture](images/freertos-architecture.png)
+In the code, each use of FreeRTOS has a tag such as `[RTOS-5]`, explained in the [code document](docs/code-and-freertos-explained-fr.pdf).
 
-## Files
+## Results
 
-| Path | Content |
-| --- | --- |
-| [`docs/technical-report-fr.pdf`](docs/technical-report-fr.pdf) | Technical report, 35 pages (French) |
-| [`docs/code-and-freertos-explained-fr.pdf`](docs/code-and-freertos-explained-fr.pdf) | Every function and FreeRTOS mechanism explained (French) |
-| [`docs/verification.md`](docs/verification.md) | Results of the 31 checks (French) |
-| [`firmware`](firmware) | Robot firmware, MATLAB tuning scripts and PC verification |
-| [`hardware_test`](hardware_test) | Separate program that tests the IMU, motors and wheel sensors |
+### On the real robot
 
-## Build and flash
+![Tilt of the real robot over 8 s](images/real-robot-balancing.png)
 
-1. In STM32CubeIDE: File > Import > Existing Projects into Workspace, then select the `firmware` folder.
+*Tilt of the real robot in degrees, over 8 seconds. It stays up, with an average lean of about 4° and a fast shake at about 14 Hz. Another trial with the same settings ended in a fall after about 7 s.*
+
+### In simulation
+
+![Maximum tilt after a push for 16 simulated robots](images/robustness.png)
+
+*Maximum tilt after the same push, for 16 simulated robots that differ from the model (heavier, weaker motors, lower battery...). 14 of them stay up. Labels in French; "chute" means it fell.*
+
+<details>
+<summary>Animation of the simulated robot after a push</summary>
+
+![Simulated robot recovering after a push](images/simulation.gif)
+
+</details>
+
+## Build and run
+
+**Before the first power-up, lift the wheels off the ground.**
+
+1. In STM32CubeIDE: **File > Import > Existing Projects into Workspace**, then select the `firmware` folder.
 2. Set the board orientation and motor directions in `App/Inc/robot_setup.h`.
-3. Build and run.
+3. Build and run. Keep the robot still for 2 s, then hold it upright until the LED stays on.
 
-Without CubeIDE, run `make` in the same folder and copy `build/balbot_lite.bin` to the board's USB drive.
+Without CubeIDE: run `make` in `firmware`, then copy `build/balbot_lite.bin` to the board's USB drive.
 
-Lift the wheels off the ground for the first power-up.
+To run the 31 checks on a PC (needs gcc):
 
-## Check on a PC
-
-```
+```bash
 cd firmware
+pip install numpy scipy
 python tools/verify_firmware.py
 ```
 
-This compiles the robot's own C code for the PC and runs it against a simulated robot. It needs gcc and numpy.
+## Files and documents
 
-![Robustness to model errors](images/robustness.png)
+| Path | Content |
+|---|---|
+| [`docs/technical-report-fr.pdf`](docs/technical-report-fr.pdf) | Full technical report, 35 pages (French) |
+| [`docs/code-and-freertos-explained-fr.pdf`](docs/code-and-freertos-explained-fr.pdf) | Every function and FreeRTOS mechanism explained (French) |
+| [`docs/verification.md`](docs/verification.md) | Detail of the 31 checks (French) |
+| [`firmware/App`](firmware/App) | The robot's own code: 14 source files |
+| [`firmware/matlab`](firmware/matlab) | Gain tuning and recording |
+| [`firmware/tools`](firmware/tools) | Robot model and PC checks |
+| [`hardware_test`](hardware_test) | Separate program that tests the sensor, motors and wheel sensors |
 
-*Maximum tilt after the same push, for 16 simulated robots that differ from the model. 14 of them stay up.*
+## Next steps
 
-## Third-party code
+- [ ] Correct the balance angle (the robot leans 4° on average)
+- [ ] Compare softer gains on the real robot to reduce the shaking
+- [ ] Measure the gear play and motor delay, and add them to the model
 
 FreeRTOS, the STM32 HAL and CMSIS keep their own licences, included in their folders.
+
+---
+
+**Melek Chourabi** · Electrical Engineering, ENIT · [More projects in the portfolio](../README.md)

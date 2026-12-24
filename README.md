@@ -14,14 +14,20 @@
 I build things where **electronics, firmware and software meet**: robots, instruments, connected sensors and embedded vision. I am a final-year
 electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tunis, Tunisia).
 
-**Short on time? Start here:**
+## 📋 All projects at a glance
 
-| If you are interested in | Look at |
-|---|---|
-| 🤖 Robotics | [ROS 2 lidar robot](ros2-lidar-robot/README.md): live mapping and autonomous driving, without wheel encoders or an IMU |
-| ⚙️ Firmware and control | [Self-balancing robot](self-balancing-robot-stm32/README.md): FreeRTOS on STM32, with the control code tested on a simulated robot |
-| 🧩 Software tools | [ROS 2 System Builder](ros2-system-builder/README.md): draw a robot system, download the code |
-| 🔌 Electronics | [Cable cut detector](cable-cut-detection-pfa/README.md): from schematic to a working board |
+| Project | What it does | Main technologies | Status |
+|---|---|---|---|
+| [ROS 2 lidar robot](ros2-lidar-robot/README.md) | Maps a room while being driven from a PC | ROS 2, Raspberry Pi, Arduino | Mapping works on the robot; navigation in simulation |
+| [Self-balancing robot](self-balancing-robot-stm32/README.md) | Stays upright on two wheels | STM32, FreeRTOS, C, PID | Balances, still being tuned |
+| [ROS 2 System Builder](ros2-system-builder/README.md) | Generates a ROS 2 workspace from a diagram | JavaScript, Python, ROS 2 | In development |
+| [Motor control in the Linux kernel](https://github.com/melek2232/beaglebone-pwm-motor-rt) | Controls a motor's speed every millisecond | C, Linux kernel, BeagleBone | Code and documentation available |
+| [Inventory cart](inventory-cart-rpi-yolo/README.md) | Counts stock with a camera and a barcode scanner | Python, YOLOv8, SolidWorks | Code, tests and CAD available |
+| [Wireless sensor monitor](ble-mqtt-sensor-monitor/README.md) | Displays and records sensor data live | BLE, MQTT, Node-RED | Working, data recorded |
+| [Cable cut detector](cable-cut-detection-pfa/README.md) | Sounds an alarm when a cable is cut | Analog design, PIC, KiCad | Board built and measured |
+| [Auto-ranging voltmeter](auto-ranging-voltmeter/README.md) | Measures millivolts to about 100 V | Arduino, ADS1115, Proteus | Firmware and schematic available |
+
+Each project page starts with the same summary: the problem, my solution, the key idea, the technologies and what works today. The details follow: how it works, results, how to run it and next steps.
 
 ---
 
@@ -32,14 +38,14 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
     <td width="50%" valign="top">
       <a href="ros2-lidar-robot/README.md"><img src="assets/card-robot.jpg" alt="The robot with its YDLIDAR X2"></a>
       <h3>🤖 <a href="ros2-lidar-robot/README.md">ROS 2 lidar robot</a></h3>
-      <p>Raspberry Pi 5 + Arduino Mega + YDLIDAR X2. Live SLAM mapping, PC web panel, autonomous exploration and a safety layer between every command and the motors.</p>
+      <p>Raspberry Pi 5 + Arduino Mega + YDLIDAR X2. Live SLAM mapping, a PC web panel and a safety layer between every command and the motors. Lidar-odometry navigation validated in simulation.</p>
       <p><sub>ROS 2 Jazzy · slam_toolbox · Nav2 · Python · C++ · Arduino · Docker<br>Running on the real robot; offline test suite in CI.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="self-balancing-robot-stm32/README.md"><img src="self-balancing-robot-stm32/images/simulation.gif" alt="Animation: the simulated robot recovers after a push"></a>
+      <a href="self-balancing-robot-stm32/README.md"><img src="assets/card-balancing.png" alt="Wiring diagram of the self-balancing robot"></a>
       <h3>⚖️ <a href="self-balancing-robot-stm32/README.md">Self-balancing robot</a> <sub>🚧 in development</sub></h3>
       <p>Two-wheeled inverted pendulum on an STM32L4S5. Four FreeRTOS tasks, 200 Hz PID control, Kalman filter and live gain tuning from MATLAB over USB. Built with Mohamed Gabsi.</p>
-      <p><sub>STM32 · FreeRTOS · C · Kalman filter · PID · MATLAB<br>Animation: simulation running the robot's C code. 31/31 checks pass; tuning on the real robot in progress.</sub></p>
+      <p><sub>STM32 · FreeRTOS · C · Kalman filter · PID · MATLAB<br>31/31 simulation checks pass; tuning on the real robot in progress.</sub></p>
     </td>
   </tr>
   <tr>
@@ -90,13 +96,15 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 
 ## 🛠️ Skills
 
-| Domain | What I work with |
-|---|---|
-| 🤖 **Robotics** | ROS 2 (nodes, TF, launch, lifecycle), SLAM and navigation (slam_toolbox, Nav2), differential-drive kinematics, safety layers (dead-man, e-stop, obstacle stop), PID control and Kalman filtering |
-| 🔌 **Embedded / hardware** | STM32 (HAL, FreeRTOS tasks, queues, mutexes and semaphores), Raspberry Pi (GPIO, camera), Arduino (I²C, PWM, serial protocols), H-bridge motor drivers, PIC12F675, ADCs and analog front-ends, digital logic (FSMs) |
-| 💻 **Software** | Python (Tkinter, pyserial, pytest), C for microcontrollers and Linux kernel modules, computer vision (YOLOv8, ONNX Runtime), Docker, Git and CI |
-| 📡 **Networks / IoT** | MQTT (Mosquitto, paho-mqtt, topics and QoS), Bluetooth Low Energy (GATT, notifications), Node-RED dashboards, JSON telemetry |
-| 📐 **Design tools** | KiCad, Proteus, SolidWorks, MATLAB, STM32CubeIDE, LaTeX / TikZ, functional specifications (bête à cornes, pieuvre) |
+| Domain | What I work with | Where I used it |
+|---|---|---|
+| 🤖 **Robotics** | ROS 2, SLAM and navigation (slam_toolbox, Nav2), differential-drive kinematics, safety layers | [lidar robot](ros2-lidar-robot/README.md), [System Builder](ros2-system-builder/README.md) |
+| 🎛️ **Control** | PID and PI control, Kalman filter, modelling and simulation, MATLAB | [balancing robot](self-balancing-robot-stm32/README.md), [BeagleBone motor control](https://github.com/melek2232/beaglebone-pwm-motor-rt) |
+| 🔌 **Embedded systems** | STM32 with FreeRTOS, Arduino, Raspberry Pi, PIC, Linux kernel modules, PWM, I²C, serial links | [balancing robot](self-balancing-robot-stm32/README.md), [BeagleBone motor control](https://github.com/melek2232/beaglebone-pwm-motor-rt), [lidar robot](ros2-lidar-robot/README.md), [cable cut detector](cable-cut-detection-pfa/README.md) |
+| ⚡ **Electronics** | Analog circuits, signal conditioning, ADC measurement, PCB design, bench measurement | [cable cut detector](cable-cut-detection-pfa/README.md), [voltmeter](auto-ranging-voltmeter/README.md) |
+| 💻 **Software** | Python, C, C++ basics, computer vision (YOLOv8, ONNX Runtime), Docker, Git, automated tests | [inventory cart](inventory-cart-rpi-yolo/README.md), [lidar robot](ros2-lidar-robot/README.md), [System Builder](ros2-system-builder/README.md) |
+| 📡 **Networks and IoT** | MQTT, Bluetooth Low Energy, Node-RED, Modbus, CAN | [sensor monitor](ble-mqtt-sensor-monitor/README.md), [System Builder](ros2-system-builder/README.md) |
+| 📐 **Design tools** | KiCad, Proteus, SolidWorks, STM32CubeIDE, LaTeX, functional specifications | [cable cut detector](cable-cut-detection-pfa/README.md), [voltmeter](auto-ranging-voltmeter/README.md), [inventory cart](inventory-cart-rpi-yolo/README.md) |
 
 ---
 
@@ -104,5 +112,4 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 
 Internships and projects in **robotics, embedded systems and automation**. If one of these projects interests you, write to me at [melekchourabi@gmail.com](mailto:melekchourabi@gmail.com) or on [LinkedIn](https://www.linkedin.com/in/chourabi-melek-62291a182).
 
-<p align="center"><sub>Repository layout: one folder per project, each with its own README. Two projects also have their own repository. Run the tests of the cart app with
-<code>cd inventory-cart-rpi-yolo/counter_app && python -m pytest -q tests</code>.</sub></p>
+<p align="center"><sub>Repository layout: one folder per project, each with its own README. Two projects also have their own repository. Every push runs the tests of the lidar robot, the balancing robot and the inventory cart.</sub></p>
