@@ -4,6 +4,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/ENIT-Electrical%20Engineering-1f6fb2?style=flat-square">
   <img src="https://img.shields.io/badge/ROS%202-22314E?style=flat-square&logo=ros&logoColor=white">
+  <img src="https://img.shields.io/badge/STM32-03234B?style=flat-square&logo=stmicroelectronics&logoColor=white">
+  <img src="https://img.shields.io/badge/FreeRTOS-3C8C3C?style=flat-square">
   <img src="https://img.shields.io/badge/Raspberry%20Pi-C51A4A?style=flat-square&logo=raspberry-pi&logoColor=white">
   <img src="https://img.shields.io/badge/Arduino-00979D?style=flat-square&logo=arduino&logoColor=white">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
@@ -62,6 +64,15 @@ and the code that can be tested without hardware has automated tests.
       <p><sub>ROS 2 · rclpy · rosidl · JavaScript · Bash · Modbus · CAN · MQTT<br>Tested on real ROS 2 Jazzy; hardware validation in progress. <a href="https://github.com/melek2232/ros2-system-builder">Source repository</a></sub></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="self-balancing-robot-stm32/README.md"><img src="assets/card-balancing.png" alt="Wiring diagram of the self-balancing robot"></a>
+      <h3>⚖️ <a href="self-balancing-robot-stm32/README.md">Self-balancing robot</a> <sub>🚧 in development</sub></h3>
+      <p>Two-wheeled inverted pendulum on an STM32L4S5. Four FreeRTOS tasks, 200 Hz PID control, Kalman filter and live gain tuning from MATLAB over USB. Built with Mohamed Gabsi.</p>
+      <p><sub>STM32 · FreeRTOS · C · Kalman filter · PID · MATLAB<br>31/31 simulation checks pass; tuning on the real robot in progress.</sub></p>
+    </td>
+    <td width="50%" valign="top"></td>
+  </tr>
 </table>
 
 ---
@@ -70,11 +81,11 @@ and the code that can be tested without hardware has automated tests.
 
 | Domain | What I work with |
 |---|---|
-| 🤖 **Robotics** | ROS 2 (nodes, TF, launch, lifecycle), SLAM and navigation (slam_toolbox, Nav2), differential-drive kinematics, safety layers (dead-man, e-stop, obstacle stop) |
-| 🔌 **Embedded / hardware** | Raspberry Pi (GPIO, camera), Arduino (I²C, PWM, serial protocols), H-bridge motor drivers, PIC12F675, ADCs and analog front-ends, digital logic (FSMs) |
+| 🤖 **Robotics** | ROS 2 (nodes, TF, launch, lifecycle), SLAM and navigation (slam_toolbox, Nav2), differential-drive kinematics, safety layers (dead-man, e-stop, obstacle stop), PID control and Kalman filtering |
+| 🔌 **Embedded / hardware** | STM32 (HAL, FreeRTOS tasks, queues, mutexes and semaphores), Raspberry Pi (GPIO, camera), Arduino (I²C, PWM, serial protocols), H-bridge motor drivers, PIC12F675, ADCs and analog front-ends, digital logic (FSMs) |
 | 💻 **Software** | Python (Tkinter, pyserial, pytest), C / C++ basics, computer vision (YOLOv8, ONNX Runtime), Docker, Git and CI |
 | 📡 **Networks / IoT** | MQTT (Mosquitto, paho-mqtt, topics and QoS), Bluetooth Low Energy (GATT, notifications), Node-RED dashboards, JSON telemetry |
-| 📐 **Design tools** | KiCad, Proteus, SolidWorks, LaTeX / TikZ, functional specifications (bête à cornes, pieuvre) |
+| 📐 **Design tools** | KiCad, Proteus, SolidWorks, MATLAB, STM32CubeIDE, LaTeX / TikZ, functional specifications (bête à cornes, pieuvre) |
 
 ---
 

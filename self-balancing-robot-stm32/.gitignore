@@ -1,0 +1,6 @@
+build/
+tools/build_host/
+Debug/
+Release/
+.settings/
+*.asv
