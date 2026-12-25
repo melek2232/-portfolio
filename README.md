@@ -19,7 +19,7 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 | Project | What it does | Main technologies | Status |
 |---|---|---|---|
 | [ROS 2 lidar robot](ros2-lidar-robot/README.md) | Maps a room while being driven from a PC | ROS 2, Raspberry Pi, Arduino | Mapping works on the robot; navigation in simulation |
-| [Self-balancing robot](self-balancing-robot-stm32/README.md) | Stays upright on two wheels | STM32, FreeRTOS, C, PID | Balances, still being tuned |
+| [Self-balancing robot](self-balancing-robot-stm32/README.md) | Stays upright on two wheels | STM32, FreeRTOS, C, PID | Balances on the real robot (video) |
 | [ROS 2 System Builder](ros2-system-builder/README.md) | Generates a ROS 2 workspace from a diagram | JavaScript, Python, ROS 2 | In development |
 | [Motor control in the Linux kernel](https://github.com/melek2232/beaglebone-pwm-motor-rt) | Controls a motor's speed every millisecond | C, Linux kernel, BeagleBone | Code and documentation available |
 | [Inventory cart](inventory-cart-rpi-yolo/README.md) | Counts stock with a camera and a barcode scanner | Python, YOLOv8, SolidWorks | Code, tests and CAD available |
@@ -42,10 +42,10 @@ Each project page starts with the same summary: the problem, my solution, the ke
       <p><sub>ROS 2 Jazzy · slam_toolbox · Nav2 · Python · C++ · Arduino · Docker<br>Running on the real robot; offline test suite in CI.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="self-balancing-robot-stm32/README.md"><img src="assets/card-balancing.png" alt="Wiring diagram of the self-balancing robot"></a>
-      <h3>⚖️ <a href="self-balancing-robot-stm32/README.md">Self-balancing robot</a> <sub>🚧 in development</sub></h3>
+      <a href="self-balancing-robot-stm32/README.md"><img src="assets/card-balancing.png" alt="The self-balancing robot standing on its two wheels"></a>
+      <h3>⚖️ <a href="self-balancing-robot-stm32/README.md">Self-balancing robot</a></h3>
       <p>Two-wheeled inverted pendulum on an STM32L4S5. Four FreeRTOS tasks, 200 Hz PID control, Kalman filter and live gain tuning from MATLAB over USB. Built with Mohamed Gabsi.</p>
-      <p><sub>STM32 · FreeRTOS · C · Kalman filter · PID · MATLAB<br>31/31 simulation checks pass; tuning on the real robot in progress.</sub></p>
+      <p><sub>STM32 · FreeRTOS · C · Kalman filter · PID · MATLAB<br>Balances on the real robot, <a href="self-balancing-robot-stm32/images/demo.mp4">22 s video</a>; 31/31 simulation checks pass.</sub></p>
     </td>
   </tr>
   <tr>
