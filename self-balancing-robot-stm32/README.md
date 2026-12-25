@@ -2,8 +2,8 @@
 
 A two-wheeled robot that must keep moving its wheels to stay upright, like a broom balanced on a hand. The firmware is written in C for an STM32L4S5 and organised in real-time tasks with **FreeRTOS**.
 
-<p align="center"><img src="images/wiring.png" width="800" alt="Wiring diagram: STM32 board, L298N driver, two motors, two wheel sensors, battery"></p>
-<p align="center"><sub>Complete wiring of the robot (labels in French)</sub></p>
+<p align="center"><a href="images/demo.mp4"><img src="images/demo.gif" width="300" alt="The real robot standing on its two wheels while it turns"></a></p>
+<p align="center"><b>The real robot, balancing on its own</b> · <a href="images/demo.mp4">▶ Watch the 22-second video</a></p>
 
 ## Project at a glance
 
@@ -14,7 +14,7 @@ A two-wheeled robot that must keep moving its wheels to stay upright, like a bro
 | **Key idea** | The control task has the highest priority: safety, USB and measurements can never delay it |
 | **Technologies** | STM32L4S5, FreeRTOS, C, Kalman filter, PID control, MATLAB, Python |
 | **Works in simulation** | 31 of 31 checks pass with the robot's own C code |
-| **On the real robot** | Balances (8 s recording below), but still shakes and can fall; tuning in progress |
+| **On the real robot** | Stays upright without falling ([22 s video](images/demo.mp4)) |
 | **Authors** | Melek Chourabi and Mohamed Gabsi, ENIT, 2026/2027 |
 
 ---
@@ -44,6 +44,9 @@ Every 5 ms, the control task repeats the same steps:
 If the robot leans more than 45°, or if the sensor, the battery or the program fails, the motors are switched off.
 
 ## Hardware
+
+<p align="center"><img src="images/wiring.png" width="800" alt="Wiring diagram: STM32 board, L298N driver, two motors, two wheel sensors, battery"></p>
+<p align="center"><sub>Complete wiring of the robot (labels in French)</sub></p>
 
 | Part | Model | Role |
 |---|---|---|
@@ -79,9 +82,11 @@ In the code, each use of FreeRTOS has a tag such as `[RTOS-5]`, explained in the
 
 ### On the real robot
 
+With the final tuning, the robot stays upright without falling: the [video](images/demo.mp4) shows 22 seconds on its two wheels, connected to the PC over USB. The curve below comes from an earlier tuning session.
+
 ![Tilt of the real robot over 8 s](images/real-robot-balancing.png)
 
-*Tilt of the real robot in degrees, over 8 seconds. It stays up, with an average lean of about 4° and a fast shake at about 14 Hz. Another trial with the same settings ended in a fall after about 7 s.*
+*Earlier trial, before the final tuning: tilt in degrees over 8 seconds, with an average lean of about 4° and a fast shake at about 14 Hz. Another trial with those settings ended in a fall after about 7 s.*
 
 ### In simulation
 
@@ -128,8 +133,7 @@ python tools/verify_firmware.py
 
 ## Next steps
 
-- [ ] Correct the balance angle (the robot leans 4° on average)
-- [ ] Compare softer gains on the real robot to reduce the shaking
+- [ ] Record the tilt again with the final tuning, to compare with the earlier curve
 - [ ] Measure the gear play and motor delay, and add them to the model
 
 FreeRTOS, the STM32 HAL and CMSIS keep their own licences, included in their folders.
