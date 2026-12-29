@@ -19,6 +19,16 @@ Critères d'apprentissage :
   - QUAND on s'arrête et QUEL modèle on garde : le meilleur F1 macro de validation
     (à égalité : la plus petite perte de validation) ; arrêt après --patience epochs sans progrès
 
+Options contre le sur-apprentissage (désactivées par défaut = version d'origine) :
+  --drop2d 0.2      éteint des cartes de motifs entières après chaque bloc
+  --decoupled-wd    AdamW : weight decay séparé du gradient (à utiliser avec --wd 0.01)
+  --augment         modifie au hasard les images du train : bruit, bandes de fréquences,
+                    instants ou électrodes masqués
+  --norm participant  z-score propre à chaque personne. En LOSO, il utilise les enregistrements
+                    de la personne testée, mais JAMAIS ses notes (labels)
+  --val persons     (LOSO) validation sur 4 personnes entières au lieu de films isolés
+  --select loss     garde l'epoch à la plus petite perte de validation au lieu du meilleur F1
+
 Sorties dans results/<label>_<protocole>/ :
   runs.csv          une ligne par entraînement (scores test, meilleure epoch, ...)
   histories.json    toutes les courbes d'apprentissage, epoch par epoch, pour chaque entraînement
@@ -53,11 +63,23 @@ ap.add_argument("--lr", type=float, default=1e-3)
 ap.add_argument("--wd", type=float, default=1e-4)
 ap.add_argument("--dropout", type=float, default=0.5)
 ap.add_argument("--width", type=int, default=32)
+ap.add_argument("--drop2d", type=float, default=0.0)
+ap.add_argument("--decoupled-wd", action="store_true")
+ap.add_argument("--augment", action="store_true")
+ap.add_argument("--norm", default="global", choices=["global", "participant"])
+ap.add_argument("--val", default="films", choices=["films", "persons"])
+ap.add_argument("--select", default="f1", choices=["f1", "loss"])
+ap.add_argument("--threads", type=int, default=0, help="nombre de coeurs CPU (0 = automatique)")
 ap.add_argument("--out", default="results")
 ap.add_argument("--no-plots", action="store_true")
 args = ap.parse_args()
 if args.seeds is None:
     args.seeds = 5 if args.protocol == "trial" else 1
+
+if args.val == "persons" and args.protocol != "loso":
+    ap.error("--val persons n'a de sens qu'avec --protocol loso")
+if args.threads:
+    torch.set_num_threads(args.threads)
 
 device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
 out_dir = os.path.join(args.out, f"{args.label}_{args.protocol}")
@@ -89,6 +111,12 @@ def split_trial(rng):
 
 def split_loso(test_subject, rng):
     te = np.where(subject == test_subject)[0]
+    if args.val == "persons":                              # 4 personnes entières en validation
+        others = np.unique(subject[subject != test_subject])
+        va_s = rng.choice(others, size=4, replace=False)
+        va = np.where(np.isin(subject, va_s))[0]
+        tr = np.where((subject != test_subject) & ~np.isin(subject, va_s))[0]
+        return tr, va, te
     rest_keys = np.unique(trial_key[subject != test_subject])
     va_keys = rng.choice(rest_keys, size=max(1, int(0.1 * len(rest_keys))), replace=False)
     va = np.where((subject != test_subject) & np.isin(trial_key, va_keys))[0]
@@ -126,17 +154,46 @@ def per_trial(keys, y_true, proba):
     return uk, yt, pt
 
 
+def normalize(tr, va, te):
+    """z-score par (électrode, fréquence). Aucun label n'est utilisé."""
+    if args.norm == "global":
+        mu = X[tr].mean(axis=(0, 3), keepdims=True)
+        sd = X[tr].std(axis=(0, 3), keepdims=True) + 1e-6
+        return [((X[i] - mu) / sd).astype(np.float32) for i in (tr, va, te)]
+    Z = np.empty_like(X, dtype=np.float32)
+    in_train = np.zeros(len(X), bool)
+    in_train[tr] = True
+    for s in np.unique(subject):
+        mine = subject == s
+        # trial : statistiques des films de train de la personne ; loso : tous ses enregistrements
+        ref = mine & in_train if args.protocol == "trial" else mine
+        mu = X[ref].mean(axis=(0, 3), keepdims=True)
+        sd = X[ref].std(axis=(0, 3), keepdims=True) + 1e-6
+        Z[mine] = (X[mine] - mu) / sd
+    return [Z[i] for i in (tr, va, te)]
+
+
+def augment(xb):
+    """Augmentation d'un batch (n, électrodes, fréquences, instants). 0 = valeur moyenne."""
+    n, E, F, T = xb.shape
+    dev = xb.device
+    xb = xb + 0.2 * torch.randn_like(xb)                                   # bruit
+    w = torch.randint(0, 9, (n, 1), device=dev)                            # bande de 0 à 8 fréquences
+    f0 = (torch.rand(n, 1, device=dev) * (F - w + 1)).long()
+    f = torch.arange(F, device=dev)[None]
+    keep_f = ~((f >= f0) & (f < f0 + w))
+    keep_t = torch.arange(T, device=dev)[None] != torch.randint(0, T, (n, 1), device=dev)  # 1 instant
+    keep_e = torch.rand(n, E, device=dev) > 0.15                           # 15 % des électrodes
+    return xb * keep_f[:, None, :, None] * keep_t[:, None, None, :] * keep_e[:, :, None, None]
+
+
 # ------------------------------------------------------------------ un entraînement
 def run_once(tr, va, te, seed):
     check_no_leak(tr, va, te)
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    # z-score par (électrode, fréquence) avec les statistiques du TRAIN uniquement
-    mu = X[tr].mean(axis=(0, 3), keepdims=True)
-    sd = X[tr].std(axis=(0, 3), keepdims=True) + 1e-6
-    norm = lambda idx: ((X[idx] - mu) / sd).astype(np.float32)
-    Xtr, Xva, Xte = norm(tr), norm(va), norm(te)
+    Xtr, Xva, Xte = normalize(tr, va, te)
     ytr, yva, yte = y[tr], y[va], y[te]
 
     # poids de classe : n / (2 * n_c)  -> chaque classe pèse autant dans la perte
@@ -144,8 +201,10 @@ def run_once(tr, va, te, seed):
     weights = torch.tensor(len(ytr) / (2 * np.maximum(counts, 1)), dtype=torch.float32, device=device)
     loss_fn = nn.CrossEntropyLoss(weight=weights)
 
-    model = SpectroCNN(n_electrodes=X.shape[1], width=args.width, dropout=args.dropout).to(device)
-    opt = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.wd)
+    model = SpectroCNN(n_electrodes=X.shape[1], width=args.width, dropout=args.dropout,
+                       drop2d=args.drop2d).to(device)
+    Optim = torch.optim.AdamW if args.decoupled_wd else torch.optim.Adam
+    opt = Optim(model.parameters(), lr=args.lr, weight_decay=args.wd)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=0.5, patience=4)
     g = torch.Generator().manual_seed(seed)
     loader = DataLoader(TensorDataset(torch.from_numpy(Xtr), torch.from_numpy(ytr)),
@@ -153,12 +212,14 @@ def run_once(tr, va, te, seed):
 
     hist = {k: [] for k in ["loss_train", "loss_val", "acc_train", "acc_val",
                             "f1_train", "f1_val", "lr"]}
-    best = (-1.0, np.inf)               # (F1 val, perte val)
+    best = (-np.inf, np.inf)            # (score de sélection, perte val)
     best_state, best_epoch, wait = None, 0, 0
     for epoch in range(args.epochs):
         model.train()
         for xb, yb in loader:
             xb, yb = xb.to(device), yb.to(device)
+            if args.augment:
+                xb = augment(xb)
             opt.zero_grad()
             loss_fn(model(xb), yb).backward()       # rétropropagation du gradient
             opt.step()                              # mise à jour des poids (Adam)
@@ -173,17 +234,22 @@ def run_once(tr, va, te, seed):
         hist["f1_train"].append(f1_macro(ytr, (p_tr > 0.5).astype(int)))
         hist["f1_val"].append(f1v)
         hist["lr"].append(opt.param_groups[0]["lr"])
-        sched.step(f1v)
+        score = f1v if args.select == "f1" else -l_va
+        sched.step(score)
 
-        # critère de sélection : F1 val le plus haut, puis perte val la plus basse
-        if f1v > best[0] or (f1v == best[0] and l_va < best[1]):
-            best, best_epoch, wait = (f1v, l_va), epoch, 0
+        # critère de sélection (--select), puis perte val la plus basse à égalité
+        if score > best[0] or (score == best[0] and l_va < best[1]):
+            best, best_epoch, wait = (score, l_va), epoch, 0
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
         else:
             wait += 1
             if wait >= args.patience:                # early stopping
                 break
     model.load_state_dict(best_state)
+
+    # ---- validation par essai : sert à comparer des réglages sans regarder le test
+    pv, _ = predict(model, Xva, yva, loss_fn)
+    _, yv_t, pv_t = per_trial(trial_key[va], yva, pv)
 
     # ---- test
     proba, _ = predict(model, Xte, yte, loss_fn)
@@ -198,7 +264,8 @@ def run_once(tr, va, te, seed):
         auc_trial=roc_auc(y_tr_, p_tr_),
         acc_major=accuracy(y_tr_, np.full_like(y_tr_, maj)),
         f1_major=f1_macro(y_tr_, np.full_like(y_tr_, maj)),
-        best_epoch=best_epoch + 1, epochs_run=len(hist["loss_train"]), best_f1_val=best[0],
+        best_epoch=best_epoch + 1, epochs_run=len(hist["loss_train"]), best_f1_val=hist["f1_val"][best_epoch],
+        auc_val=roc_auc(yv_t, pv_t),
         n_train_img=len(tr), n_val_img=len(va), n_test_img=len(te), n_test_trials=len(uk),
     )
     preds = [dict(subject=int(k // 100), trial=int(k % 100), y_true=int(t), proba=float(p))

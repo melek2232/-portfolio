@@ -14,22 +14,24 @@ import torch
 import torch.nn as nn
 
 
-def conv_block(c_in, c_out, pool):
+def conv_block(c_in, c_out, pool, drop2d=0.0):
     layers = [nn.Conv2d(c_in, c_out, kernel_size=3, padding=1),
               nn.BatchNorm2d(c_out),
               nn.ReLU(inplace=True)]
     if pool:
         layers.append(nn.MaxPool2d(2))
+    if drop2d > 0:
+        layers.append(nn.Dropout2d(drop2d))      # éteint des cartes entières, pas des cases isolées
     return nn.Sequential(*layers)
 
 
 class SpectroCNN(nn.Module):
-    def __init__(self, n_electrodes=14, n_classes=2, width=32, dropout=0.5):
+    def __init__(self, n_electrodes=14, n_classes=2, width=32, dropout=0.5, drop2d=0.0):
         super().__init__()
         self.features = nn.Sequential(
-            conv_block(n_electrodes, width, pool=True),        # (32, F/2, T/2)
-            conv_block(width, 2 * width, pool=True),           # (64, F/4, T/4)
-            conv_block(2 * width, 2 * width, pool=False),      # (64, F/4, T/4)
+            conv_block(n_electrodes, width, True, drop2d),        # (32, F/2, T/2)
+            conv_block(width, 2 * width, True, drop2d),           # (64, F/4, T/4)
+            conv_block(2 * width, 2 * width, False, drop2d),      # (64, F/4, T/4)
             nn.AdaptiveAvgPool2d(1),                           # (64, 1, 1)
         )
         self.classifier = nn.Sequential(
