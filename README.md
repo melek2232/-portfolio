@@ -95,8 +95,8 @@ Each project page starts with the same summary: the problem, my solution, the ke
     <td width="50%" valign="top">
       <a href="eeg-emotion-cnn/README.md"><img src="assets/card-eeg.png" alt="From EEG recordings to spectrograms, a small CNN and a low or high answer"></a>
       <h3>🧠 <a href="eeg-emotion-cnn/README.md">EEG emotion recognition with a CNN</a></h3>
-      <p>Turns brain signals from the DREAMER database into spectrogram images, then classifies valence, arousal and dominance with a 59,938-parameter CNN. Tested on people never seen in training.</p>
-      <p><sub>Python · PyTorch · SciPy · signal processing · deep learning<br>AUC 0.62 for valence and 0.61 for dominance on unseen people (chance: 0.50).</sub></p>
+      <p>Turns brain signals from the DREAMER database into spectrogram images, then classifies valence, arousal and dominance with a small 16,146-parameter CNN. Tested on people never seen in training.</p>
+      <p><sub>Python · PyTorch · SciPy · signal processing · deep learning<br>AUC 0.62 to 0.66 on unseen people (chance: 0.50).</sub></p>
     </td>
   </tr>
 </table>
