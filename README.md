@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/melek2232/-portfolio/actions/workflows/ci.yml"><img src="https://github.com/melek2232/-portfolio/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/projects-8-1f6fb2?style=flat-square" alt="8 projects">
+  <img src="https://img.shields.io/badge/projects-9-1f6fb2?style=flat-square" alt="9 projects">
   <a href="https://www.linkedin.com/in/chourabi-melek-62291a182"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square" alt="LinkedIn"></a>
   <a href="mailto:melekchourabi@gmail.com"><img src="https://img.shields.io/badge/Email-444444?style=flat-square" alt="Email"></a>
 </p>
@@ -23,6 +23,7 @@ electrical engineering student at **ENIT** (École Nationale d'Ingénieurs de Tu
 | [ROS 2 System Builder](ros2-system-builder/README.md) | Generates a ROS 2 workspace from a diagram | JavaScript, Python, ROS 2 | In development |
 | [Motor control in the Linux kernel](https://github.com/melek2232/beaglebone-pwm-motor-rt) | Controls a motor's speed every millisecond | C, Linux kernel, BeagleBone | Code and documentation available |
 | [Inventory cart](inventory-cart-rpi-yolo/README.md) | Counts stock with a camera and a barcode scanner | Python, YOLOv8, SolidWorks | Code, tests and CAD available |
+| [EEG emotion recognition](eeg-emotion-cnn/README.md) | Predicts low or high emotion ratings from brain signals | Python, PyTorch, SciPy | Trained on real data; modest but above chance on unseen people |
 | [Wireless sensor monitor](ble-mqtt-sensor-monitor/README.md) | Displays and records sensor data live | BLE, MQTT, Node-RED | Working, data recorded |
 | [Cable cut detector](cable-cut-detection-pfa/README.md) | Sounds an alarm when a cable is cut | Analog design, PIC, KiCad | Board built and measured |
 | [Auto-ranging voltmeter](auto-ranging-voltmeter/README.md) | Measures millivolts to about 100 V | Arduino, ADS1115, Proteus | Firmware and schematic available |
@@ -90,6 +91,14 @@ Each project page starts with the same summary: the problem, my solution, the ke
       <p><sub>Arduino · I²C · analog front-end · Proteus</sub></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="eeg-emotion-cnn/README.md"><img src="assets/card-eeg.png" alt="From EEG recordings to spectrograms, a small CNN and a low or high answer"></a>
+      <h3>🧠 <a href="eeg-emotion-cnn/README.md">EEG emotion recognition with a CNN</a></h3>
+      <p>Turns brain signals from the DREAMER database into spectrogram images, then classifies valence, arousal and dominance with a small 16,146-parameter CNN. Tested on people never seen in training.</p>
+      <p><sub>Python · PyTorch · SciPy · signal processing · deep learning<br>AUC 0.62 to 0.66 on unseen people (chance: 0.50).</sub></p>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -103,6 +112,7 @@ Each project page starts with the same summary: the problem, my solution, the ke
 | 🔌 **Embedded systems** | STM32 with FreeRTOS, Arduino, Raspberry Pi, PIC, Linux kernel modules, PWM, I²C, serial links | [balancing robot](self-balancing-robot-stm32/README.md), [BeagleBone motor control](https://github.com/melek2232/beaglebone-pwm-motor-rt), [lidar robot](ros2-lidar-robot/README.md), [cable cut detector](cable-cut-detection-pfa/README.md) |
 | ⚡ **Electronics** | Analog circuits, signal conditioning, ADC measurement, PCB design, bench measurement | [cable cut detector](cable-cut-detection-pfa/README.md), [voltmeter](auto-ranging-voltmeter/README.md) |
 | 💻 **Software** | Python, C, C++ basics, computer vision (YOLOv8, ONNX Runtime), Docker, Git, automated tests | [inventory cart](inventory-cart-rpi-yolo/README.md), [lidar robot](ros2-lidar-robot/README.md), [System Builder](ros2-system-builder/README.md) |
+| 🧠 **Signal processing and deep learning** | Filtering, spectrograms, CNNs in PyTorch, evaluation without data leakage | [EEG emotion recognition](eeg-emotion-cnn/README.md) |
 | 📡 **Networks and IoT** | MQTT, Bluetooth Low Energy, Node-RED, Modbus, CAN | [sensor monitor](ble-mqtt-sensor-monitor/README.md), [System Builder](ros2-system-builder/README.md) |
 | 📐 **Design tools** | KiCad, Proteus, SolidWorks, STM32CubeIDE, LaTeX, functional specifications | [cable cut detector](cable-cut-detection-pfa/README.md), [voltmeter](auto-ranging-voltmeter/README.md), [inventory cart](inventory-cart-rpi-yolo/README.md) |
 
